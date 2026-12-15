@@ -1,6 +1,8 @@
 # The htmlwidget comm protocol
 
-How the R package `jupyter.htmlwidgets` and this JupyterLab extension show
+How the R package
+[jupyter.htmlwidgets](https://github.com/r-jupyter/jupyter.htmlwidgets)
+and this JupyterLab extension show
 an htmlwidget. They are released separately: this document is the
 contract between them.
 
