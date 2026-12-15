@@ -33,10 +33,11 @@ devtools::check("r")
 - The comm target `xeus-r.htmlwidget` is shared by `src/comms.ts`
   (`COMM_TARGET`) and `r/R/htmlwidget.R`. Change both, or neither, and
   keep the message format in step.
-- The R package uses the kernel only through hera's API
-  (`CommManager`, comm ids; `hera (>= 0.6.0.9008)`). hera is the
-  kernel's R package, moving to
-  [r-jupyter/hera](https://github.com/r-jupyter/hera)
-  (jupyter-xeus/xeus-r#314), whose next API adds `new_comm()` and
-  `register_comm_target()`.
+- The R package uses the kernel only through
+  [hera](https://github.com/r-jupyter/hera) (`>= 0.7.0.9000`):
+  `comm_new()`, and `xeusr_has_capability("comm")` before showing a
+  widget. Where there are no comms, as outside a kernel, widgets and
+  htmlwidgets show as text.
+- The R package registers `mime_bundle()` and `mime_types()` methods for
+  `Widget`, `WidgetView` and `htmlwidget` on hera's generics.
 - The R package must load outside a kernel.
