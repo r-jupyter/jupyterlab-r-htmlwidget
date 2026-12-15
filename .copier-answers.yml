@@ -8,9 +8,9 @@ has_ai_rules: false
 has_binder: false
 has_settings: false
 kind: frontend
-labextension_name: xeus_r_htmlwidget
+labextension_name: '@r-jupyter/jupyterlab-htmlwidget'
 project_short_description: A JupyterLab extension to display R htmlwidget
-python_name: xeus_r_htmlwidget
-repository: https://github.com/tadascience/xeus-r-htmlwidget
+python_name: jupyterlab_r_htmlwidget
+repository: https://github.com/r-jupyter/jupyterlab-r-htmlwidget
 test: false
 

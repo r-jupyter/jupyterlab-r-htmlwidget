@@ -3,7 +3,7 @@ requires = ["hatchling>=1.5.0", "hatch-nodejs-version>=0.3.2", "jupyter-builder>
 build-backend = "hatchling.build"
 
 [project]
-name = "xeus_r_htmlwidget"
+name = "jupyterlab_r_htmlwidget"
 readme = "README.md"
 license = "BSD-3-Clause"
 license-files = ["LICENSE"]
@@ -39,24 +39,24 @@ source = "nodejs"
 fields = ["description", "authors", "urls", "keywords"]
 
 [tool.hatch.build.targets.sdist]
-artifacts = ["xeus_r_htmlwidget/labextension"]
+artifacts = ["jupyterlab_r_htmlwidget/labextension"]
 exclude = [".github", "binder"]
 
 [tool.hatch.build.targets.wheel.shared-data]
-"xeus_r_htmlwidget/labextension" = "share/jupyter/labextensions/xeus_r_htmlwidget"
-"install.json" = "share/jupyter/labextensions/xeus_r_htmlwidget/install.json"
+"jupyterlab_r_htmlwidget/labextension" = "share/jupyter/labextensions/@r-jupyter/jupyterlab-htmlwidget"
+"install.json" = "share/jupyter/labextensions/@r-jupyter/jupyterlab-htmlwidget/install.json"
 
 [tool.hatch.build.hooks.version]
-path = "xeus_r_htmlwidget/_version.py"
+path = "jupyterlab_r_htmlwidget/_version.py"
 
 [tool.hatch.build.hooks.jupyter-builder]
 dependencies = ["hatch-jupyter-builder>=0.5"]
 build-function = "hatch_jupyter_builder.npm_builder"
 ensured-targets = [
-    "xeus_r_htmlwidget/labextension/static/style.js",
-    "xeus_r_htmlwidget/labextension/package.json",
+    "jupyterlab_r_htmlwidget/labextension/static/style.js",
+    "jupyterlab_r_htmlwidget/labextension/package.json",
 ]
-skip-if-exists = ["xeus_r_htmlwidget/labextension/static/style.js"]
+skip-if-exists = ["jupyterlab_r_htmlwidget/labextension/static/style.js"]
 
 [tool.hatch.build.hooks.jupyter-builder.build-kwargs]
 build_cmd = "build:prod"
@@ -66,7 +66,7 @@ npm = ["jlpm"]
 build_cmd = "install:extension"
 npm = ["jlpm"]
 source_dir = "src"
-build_dir = "xeus_r_htmlwidget/labextension"
+build_dir = "jupyterlab_r_htmlwidget/labextension"
 
 [tool.jupyter-releaser.options]
 version_cmd = "hatch version"

@@ -13,7 +13,7 @@ import { rendererFactory, MIME_TYPE } from './renderer';
 import { registerCommTarget } from './comms';
 
 const plugin: JupyterFrontEndPlugin<void> = {
-  id: 'xeus_r_htmlwidget:plugin',
+  id: '@r-jupyter/jupyterlab-htmlwidget:plugin',
   description: 'A JupyterLab extension to display R htmlwidgets',
   autoStart: true,
   requires: [IRenderMimeRegistry, INotebookTracker],

@@ -1,5 +1,5 @@
 {
-    "name": "xeus_r_htmlwidget",
+    "name": "@r-jupyter/jupyterlab-htmlwidget",
     "version": "0.1.0",
     "description": "A JupyterLab extension to displat R htmlwidget",
     "keywords": [
@@ -7,9 +7,9 @@
         "jupyterlab",
         "jupyterlab-extension"
     ],
-    "homepage": "https://github.com/tadascience/xeus-r-htmlwidget",
+    "homepage": "https://github.com/r-jupyter/jupyterlab-r-htmlwidget",
     "bugs": {
-        "url": "https://github.com/tadascience/xeus-r-htmlwidget/issues"
+        "url": "https://github.com/r-jupyter/jupyterlab-r-htmlwidget/issues"
     },
     "license": "BSD-3-Clause",
     "author": {
@@ -26,7 +26,7 @@
     "style": "style/index.css",
     "repository": {
         "type": "git",
-        "url": "https://github.com/tadascience/xeus-r-htmlwidget.git"
+        "url": "https://github.com/r-jupyter/jupyterlab-r-htmlwidget.git"
     },
     "scripts": {
         "build": "jlpm build:lib && jlpm build:labextension:dev",
@@ -38,7 +38,7 @@
         "clean": "jlpm clean:lib",
         "clean:lib": "rimraf lib tsconfig.tsbuildinfo",
         "clean:lintcache": "rimraf .eslintcache .stylelintcache",
-        "clean:labextension": "rimraf xeus_r_htmlwidget/labextension xeus_r_htmlwidget/_version.py",
+        "clean:labextension": "rimraf jupyterlab_r_htmlwidget/labextension jupyterlab_r_htmlwidget/_version.py",
         "clean:all": "jlpm clean:lib && jlpm clean:labextension && jlpm clean:lintcache",
         "eslint": "jlpm eslint:check --fix",
         "eslint:check": "eslint . --cache",
@@ -95,7 +95,7 @@
     },
     "jupyterlab": {
         "extension": true,
-        "outputDir": "xeus_r_htmlwidget/labextension"
+        "outputDir": "jupyterlab_r_htmlwidget/labextension"
     },
     "prettier": {
         "singleQuote": true,
