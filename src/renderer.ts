@@ -13,7 +13,7 @@ import {
 import type { JSONValue } from '@lumino/coreutils';
 import type { Kernel } from '@jupyterlab/services';
 
-export const MIME_TYPE = 'application/vnd.jupyter.r-htmlwidget+json';
+export const MIME_TYPE = 'application/vnd.r-jupyter.htmlwidget+json';
 
 declare global {
   // Augments the DOM's global Window: the name is fixed.

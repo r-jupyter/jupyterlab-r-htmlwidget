@@ -3,6 +3,6 @@ node_modules
 **/lib
 **/package.json
 !/package.json
-xeus_r_htmlwidget
+jupyterlab_r_htmlwidget
 eslint.config.mjs
 .venv

@@ -8,9 +8,9 @@ node_modules/
 *.egg-info/
 .ipynb_checkpoints
 *.tsbuildinfo
-xeus_r_htmlwidget/labextension
+jupyterlab_r_htmlwidget/labextension
 # Version file is handled by hatchling
-xeus_r_htmlwidget/_version.py
+jupyterlab_r_htmlwidget/_version.py
 
 # Created by https://www.gitignore.io/api/python
 # Edit at https://www.gitignore.io/?templates=python

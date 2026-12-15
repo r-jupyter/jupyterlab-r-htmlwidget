@@ -1,6 +1,6 @@
-# xeus_r_htmlwidget
+# jupyterlab-r-htmlwidget
 
-[![Github Actions Status](https://github.com/tadascience/xeus-r-htmlwidget/workflows/Build/badge.svg)](https://github.com/tadascience/xeus-r-htmlwidget/actions/workflows/build.yml)
+[![Github Actions Status](https://github.com/r-jupyter/jupyterlab-r-htmlwidget/workflows/Build/badge.svg)](https://github.com/r-jupyter/jupyterlab-r-htmlwidget/actions/workflows/build.yml)
 
 A JupyterLab extension to display R htmlwidget
 
@@ -13,7 +13,7 @@ A JupyterLab extension to display R htmlwidget
 To install the extension, execute:
 
 ```bash
-pip install xeus_r_htmlwidget
+pip install jupyterlab_r_htmlwidget
 ```
 
 ## Uninstall
@@ -21,7 +21,7 @@ pip install xeus_r_htmlwidget
 To remove the extension, execute:
 
 ```bash
-pip uninstall xeus_r_htmlwidget
+pip uninstall jupyterlab_r_htmlwidget
 ```
 
 ## Contributing
