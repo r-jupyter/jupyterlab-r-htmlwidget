@@ -30,9 +30,11 @@ devtools::check("r")
 
 ## Invariants
 
-- The comm target `xeus-r.htmlwidget` is shared by `src/comms.ts`
-  (`COMM_TARGET`) and `r/R/htmlwidget.R`. Change both, or neither, and
-  keep the message format in step.
+- The comm target `r-jupyter.htmlwidget` and its messages are the
+  contract between the extension and the R package, which are released
+  separately: [PROTOCOL.md](PROTOCOL.md). A change that an older side would
+  misunderstand gets a new protocol version (`PROTOCOL_VERSIONS` in
+  `src/comms.ts`, `widget_protocol_version` in `r/R/htmlwidget.R`).
 - The R package uses the kernel only through
   [hera](https://github.com/r-jupyter/hera) (`>= 0.7.0.9000`):
   `comm_new()`, and `xeusr_has_capability("comm")` before showing a

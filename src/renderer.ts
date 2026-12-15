@@ -1,6 +1,11 @@
 import type { IRenderMime } from '@jupyterlab/rendermime-interfaces';
 import { Widget } from '@lumino/widgets';
-import { getComm, subscribe, subscribeClose } from './comms';
+import {
+  getComm,
+  isSupportedVersion,
+  subscribe,
+  subscribeClose
+} from './comms';
 import { ensureRuntime } from './runtime';
 import { loadDependencies } from './dependencies';
 import {
@@ -42,7 +47,16 @@ export class HTMLWidgetRenderer
   async renderModel(model: IRenderMime.IMimeModel): Promise<void> {
     this.disposeView();
 
-    const data = model.data[MIME_TYPE] as unknown as { comm_id: string };
+    const data = model.data[MIME_TYPE] as unknown as {
+      comm_id: string;
+      version?: unknown;
+    };
+
+    if (data.version !== undefined && !isSupportedVersion(data.version)) {
+      this.node.textContent =
+        'This HTML widget needs a newer version of the jupyterlab-r-htmlwidget extension.';
+      return;
+    }
 
     const comm = getComm(data.comm_id);
 
