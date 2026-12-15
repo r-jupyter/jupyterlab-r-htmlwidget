@@ -1,7 +1,20 @@
 import type { Kernel } from '@jupyterlab/services';
 import type { JSONValue } from '@lumino/coreutils';
 
-export const COMM_TARGET = 'xeus-r.htmlwidget';
+/**
+ * The comm between the R package jupyter.htmlwidgets and this extension
+ * (PROTOCOL.md). The R package opens it with the version of the protocol it
+ * speaks, in the data of comm_open; the extension closes the comm when it
+ * does not know that version, and the widget shows as text.
+ */
+export const COMM_TARGET = 'r-jupyter.htmlwidget';
+
+/** The versions of the protocol this extension speaks. */
+export const PROTOCOL_VERSIONS = [1];
+
+export function isSupportedVersion(version: unknown): boolean {
+  return typeof version === 'number' && PROTOCOL_VERSIONS.includes(version);
+}
 
 export interface IInitMessage {
   method: 'init';
@@ -94,7 +107,18 @@ export function subscribe(
 
 export function registerCommTarget(kernel: Kernel.IKernelConnection): void {
   kernel.registerCommTarget(COMM_TARGET, (comm, msg) => {
-    console.log('htmlwidget comm opened:', comm.commId);
+    const version = (msg.content.data as { version?: unknown } | undefined)
+      ?.version;
+    if (!isSupportedVersion(version)) {
+      console.warn(
+        `htmlwidget comm ${comm.commId}: protocol version ${String(version)} is not supported`
+      );
+      comm.close({
+        reason: 'unsupported-version',
+        versions: PROTOCOL_VERSIONS
+      });
+      return;
+    }
 
     comms.set(comm.commId, comm);
 
@@ -117,11 +141,6 @@ export function registerCommTarget(kernel: Kernel.IKernelConnection): void {
       for (const callback of [...(handlers ?? [])]) {
         callback();
       }
-
-      console.log('htmlwidget comm closed:', comm.commId);
-
-      comms.delete(comm.commId);
-      listeners.delete(comm.commId);
     };
   });
 }
