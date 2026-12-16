@@ -10,7 +10,12 @@ extension `jupyterlab_r_htmlwidget`, which renders them.
 
 - TypeScript in `src/`: comms, dependency loading, rendering, Shiny
   support. Python packaging in `pyproject.toml` and
-  `jupyterlab_r_htmlwidget/`. Created from the JupyterLab extension
+  `jupyterlab_r_htmlwidget/`.
+- A Jupyter server extension in `jupyterlab_r_htmlwidget/handlers.py`,
+  enabled by `jupyter-config/`: it serves the files of the widgets'
+  dependency directories to the views' sandboxed pages (PROTOCOL.md,
+  "Loading files"). Tests: `python -m pytest`, after
+  `pip install -e ".[test]"`. Created from the JupyterLab extension
   template (`.copier-answers.yml`).
 - The R package that sends the widgets, `jupyter.htmlwidgets`, is in
   [r-jupyter/jupyter.htmlwidgets](https://github.com/r-jupyter/jupyter.htmlwidgets).

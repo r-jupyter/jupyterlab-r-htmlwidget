@@ -23,6 +23,7 @@ classifiers = [
     "Programming Language :: Python :: 3.14",
 ]
 dependencies = [
+    "jupyter_server>=2.13,<3",
 ]
 dynamic = ["version", "description", "authors", "urls", "keywords"]
 
@@ -30,6 +31,10 @@ dynamic = ["version", "description", "authors", "urls", "keywords"]
 dev = [
     "jupyterlab>=4",
     "jupyter-builder>=1.2.0",
+]
+test = [
+    "pytest",
+    "pytest-jupyter[server]>=0.6.0",
 ]
 
 [tool.hatch.version]
@@ -45,6 +50,7 @@ exclude = [".github", "binder"]
 [tool.hatch.build.targets.wheel.shared-data]
 "jupyterlab_r_htmlwidget/labextension" = "share/jupyter/labextensions/@r-jupyter/jupyterlab-htmlwidget"
 "install.json" = "share/jupyter/labextensions/@r-jupyter/jupyterlab-htmlwidget/install.json"
+"jupyter-config/server-config" = "etc/jupyter/jupyter_server_config.d"
 
 [tool.hatch.build.hooks.version]
 path = "jupyterlab_r_htmlwidget/_version.py"
@@ -78,6 +84,9 @@ before-build-npm = [
     "jlpm build:prod"
 ]
 before-build-python = ["jlpm clean:all"]
+
+[tool.pytest.ini_options]
+testpaths = ["jupyterlab_r_htmlwidget/tests"]
 
 [tool.check-wheel-contents]
 ignore = ["W002"]
