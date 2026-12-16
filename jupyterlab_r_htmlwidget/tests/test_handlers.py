@@ -32,12 +32,12 @@ def dependency(tmp_path):
     return str(directory)
 
 
-async def register(jp_fetch, directory, files, **kwargs):
+async def register(jp_fetch, directory, files, all_files=True, **kwargs):
     response = await jp_fetch(
         "r-htmlwidget",
         "directories",
         method="POST",
-        body=json.dumps({"directory": directory, "files": files}),
+        body=json.dumps({"directory": directory, "all_files": all_files, "files": files}),
         **kwargs,
     )
     return json.loads(response.body)["url"]
@@ -61,6 +61,37 @@ async def test_serves_declared_and_undeclared_files(
 
     image = await fetch_file(http_server_client, url + "images/marker.png")
     assert image.body == b"\x89PNG fake"
+
+
+async def test_without_all_files_only_declared_files(jp_fetch, http_server_client, dependency):
+    # As htmlwidgets' bindings, plotly.js or DT's core: only the files the
+    # dependency declares are its own.
+    files = [manifest_file(dependency, p) for p in ["leaflet.js", "leaflet.css"]]
+    url = await register(jp_fetch, dependency, files, all_files=False)
+
+    script = await fetch_file(http_server_client, url + "leaflet.js")
+    assert script.body == b"window.L = {};"
+
+    with pytest.raises(HTTPClientError) as e:
+        await fetch_file(http_server_client, url + "images/marker.png")
+    assert e.value.code == 404
+
+
+async def test_dependencies_sharing_a_directory(jp_fetch, http_server_client, dependency):
+    # As the bindings of a package's widgets, in its htmlwidgets directory.
+    script = await register(
+        jp_fetch, dependency, [manifest_file(dependency, "leaflet.js")], all_files=False
+    )
+    stylesheet = await register(
+        jp_fetch, dependency, [manifest_file(dependency, "leaflet.css")], all_files=False
+    )
+    assert script != stylesheet
+
+    with pytest.raises(HTTPClientError) as e:
+        await fetch_file(http_server_client, script + "leaflet.css")
+    assert e.value.code == 404
+    response = await fetch_file(http_server_client, stylesheet + "leaflet.css")
+    assert response.code == 200
 
 
 async def test_same_directory_same_url(jp_fetch, dependency):
@@ -122,9 +153,18 @@ async def test_directory_must_exist(jp_fetch, dependency):
     "body",
     [
         {"directory": "relative/path", "files": [{"path": "a.js", "hash": "x", "size": 1}]},
-        {"directory": "/tmp", "files": []},
-        {"directory": "/tmp", "files": [{"path": "a.js"}]},
-        {"directory": "/tmp", "files": [{"path": "/etc/passwd", "hash": "x", "size": 1}]},
+        {
+            "directory": "/tmp",
+            "all_files": "yes",
+            "files": [{"path": "a.js", "hash": "x", "size": 1}],
+        },
+        {"directory": "/tmp", "all_files": True, "files": []},
+        {"directory": "/tmp", "all_files": True, "files": [{"path": "a.js"}]},
+        {
+            "directory": "/tmp",
+            "all_files": True,
+            "files": [{"path": "/etc/passwd", "hash": "x", "size": 1}],
+        },
     ],
 )
 async def test_invalid_requests(jp_fetch, body):

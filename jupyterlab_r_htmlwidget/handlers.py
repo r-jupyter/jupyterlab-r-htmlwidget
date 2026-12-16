@@ -7,14 +7,16 @@ dependency's directory, and the Jupyter server is the one the browser
 reaches wherever it runs.
 
 - ``POST <base_url>r-htmlwidget/directories``, by the user of the page,
-  registers a directory: ``{"directory": "<absolute path>", "files":
-  [{"path", "hash", "size"}]}``, the dependency's directory and files from
-  the manifest that R sent (PROTOCOL.md). The directory is registered only
-  if those files have these sizes and hashes, so that a Jupyter server on
-  another machine than the kernel, with a directory of the same name, isn't
-  used. The answer is ``{"url": "<base_url>r-htmlwidget/files/<token>/"}``.
+  registers a dependency: ``{"directory": "<absolute path>", "all_files":
+  <bool>, "files": [{"path", "hash", "size"}]}``, its directory, its
+  ``all_files`` and the files of its manifest, as R sent them (PROTOCOL.md).
+  The dependency is registered only if those files have these sizes and
+  hashes, so that a Jupyter server on another machine than the kernel, with
+  a directory of the same name, isn't used. The answer is
+  ``{"url": "<base_url>r-htmlwidget/files/<token>/"}``.
 - ``GET <base_url>r-htmlwidget/files/<token>/<path>`` serves a file of the
-  directory. The view's page is sandboxed, with an opaque origin, and has
+  dependency: any file in its directory with ``all_files``, as htmltools
+  copies them, and only the files of the manifest without. The view's page is sandboxed, with an opaque origin, and has
   no cookies: the token, which can't be guessed, grants access, and the
   answer allows any origin.
 """
@@ -35,26 +37,44 @@ from tornado import web
 NAMESPACE = "r-htmlwidget"
 
 
+class Registration:
+    """A registered dependency: its directory, a real path, and the real
+    paths of its files, or ``None`` for all the files of its directory."""
+
+    def __init__(self, root: str, files: frozenset[str] | None) -> None:
+        self.root = root
+        self.files = files
+
+    def serves(self, path: str) -> bool:
+        """Whether path, a real path, is a file of the dependency."""
+        if self.files is None:
+            return inside(self.root, path) and path != self.root
+        return path in self.files
+
+
 class DirectoryRegistry:
-    """The directories registered with this server, by token."""
+    """The dependencies registered with this server, by token."""
 
     def __init__(self) -> None:
-        self._roots: dict[str, str] = {}
-        self._tokens: dict[str, str] = {}
+        self._registrations: dict[str, Registration] = {}
+        self._tokens: dict[tuple[str, frozenset[str] | None], str] = {}
         # Hashes of the files checked, by path, size and modification time.
         self._hashes: dict[tuple[str, int, int], str] = {}
 
-    def register(self, directory: str) -> str:
-        """The token of a directory, a real path, registering it once."""
-        token = self._tokens.get(directory)
+    def register(self, root: str, files: frozenset[str] | None) -> str:
+        """The token of a dependency, registering it once. Dependencies that
+        share a directory, as the bindings of a package's widgets do, have a
+        token each, unless they have the same files."""
+        key = (root, files)
+        token = self._tokens.get(key)
         if token is None:
             token = secrets.token_urlsafe(32)
-            self._tokens[directory] = token
-            self._roots[token] = directory
+            self._tokens[key] = token
+            self._registrations[token] = Registration(root, files)
         return token
 
-    def root(self, token: str) -> str | None:
-        return self._roots.get(token)
+    def registration(self, token: str) -> Registration | None:
+        return self._registrations.get(token)
 
     def file_hash(self, path: str) -> str:
         stat = os.stat(path)
@@ -90,10 +110,13 @@ class DirectoriesHandler(APIHandler):
 
         body = self.get_json_body() or {}
         directory = body.get("directory")
+        all_files = body.get("all_files")
         files = body.get("files")
 
         if not isinstance(directory, str) or not os.path.isabs(directory):
             raise web.HTTPError(400, "directory must be an absolute path")
+        if not isinstance(all_files, bool):
+            raise web.HTTPError(400, "all_files must be true or false")
         if not isinstance(files, list) or not files:
             raise web.HTTPError(400, "files must list at least one file")
 
@@ -101,15 +124,15 @@ class DirectoriesHandler(APIHandler):
         if not os.path.isdir(root):
             raise web.HTTPError(409, "directory not found on this server")
 
-        for file in files:
-            self._check_file(root, file)
+        checked = frozenset(self._check_file(root, file) for file in files)
 
-        token = self.registry.register(root)
+        token = self.registry.register(root, None if all_files else checked)
         # With its trailing slash, so that the page's URLs resolve inside it.
         url = url_path_join(self.base_url, NAMESPACE, "files", token) + "/"
         self.finish(json.dumps({"url": url}))
 
-    def _check_file(self, root: str, file: Any) -> None:
+    def _check_file(self, root: str, file: Any) -> str:
+        """The real path of a file of the manifest, once checked."""
         if not isinstance(file, dict):
             raise web.HTTPError(400, "each file must be an object")
         path, digest, size = file.get("path"), file.get("hash"), file.get("size")
@@ -123,6 +146,7 @@ class DirectoriesHandler(APIHandler):
             raise web.HTTPError(409, f"{path} not found in the directory")
         if os.path.getsize(absolute) != size or self.registry.file_hash(absolute) != digest:
             raise web.HTTPError(409, f"{path} differs from the manifest")
+        return absolute
 
 
 class FilesHandler(JupyterHandler, web.StaticFileHandler):
@@ -140,10 +164,11 @@ class FilesHandler(JupyterHandler, web.StaticFileHandler):
 
     @allow_unauthenticated
     async def get(self, token: str, path: str, include_body: bool = True) -> None:  # type: ignore[override]
-        root = self.registry.root(token)
-        if root is None:
+        registration = self.registry.registration(token)
+        if registration is None:
             raise web.HTTPError(404)
-        self.root = root
+        self.registration = registration
+        self.root = registration.root
         await web.StaticFileHandler.get(self, path, include_body=include_body)
 
     @allow_unauthenticated
@@ -153,9 +178,7 @@ class FilesHandler(JupyterHandler, web.StaticFileHandler):
     def validate_absolute_path(self, root: str, absolute_path: str) -> str | None:
         # Real paths, so that a link in the directory doesn't lead out of it.
         real = os.path.realpath(absolute_path)
-        if not inside(root, real) or real == root:
-            raise web.HTTPError(404)
-        if not os.path.isfile(real):
+        if not self.registration.serves(real) or not os.path.isfile(real):
             raise web.HTTPError(404)
         return real
 
