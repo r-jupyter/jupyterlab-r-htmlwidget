@@ -32,10 +32,11 @@ In short:
 - **The output names a widget, not a comm.** The extension opens a comm for
   each view, so a page that is reloaded, or a second page, shows the widget
   live again while the kernel runs.
-- **Files travel over the comm,** as binary buffers, rather than from an HTTP
-  server on the kernel's machine. They load on remote servers, on Binder and
-  in JupyterLite. The page keeps them by hash, and asks only for those it
-  doesn't have.
+- **Files come through the Jupyter server,** which the browser reaches
+  wherever it runs, rather than from an HTTP server on the kernel's machine.
+  A widget can load any file in its dependencies' directories, not only the
+  ones they declare. Where the Jupyter server can't read the kernel's files,
+  as in JupyterLite, they travel over the comm.
 - **A view starts in one message**, with the widget's HTML and the manifest
   of its dependencies. With its files cached, it renders without asking for
   anything else.
@@ -90,8 +91,8 @@ renders it opens one.
    widget, because it was closed or the kernel restarted, it closes the comm
    with `{"reason": "unknown-widget"}`. The extension then shows that the
    widget is no longer available, and the output's text.
-3. **The extension asks for the files it doesn't have** (below), renders the
-   view, and sends `{"method": "rendered"}`.
+3. **The extension loads the files** (below), renders the view, and sends
+   `{"method": "rendered"}`.
 
 If the kernel doesn't know the target, because jupyter.htmlwidgets isn't
 loaded, the comm is closed with no data, and the extension shows the same as
@@ -112,6 +113,7 @@ from it.
     {
       "name": "leaflet",
       "version": "1.3.1",
+      "directory": "/usr/lib/R/site-library/leaflet/htmlwidgets/lib/leaflet",
       "scripts": [
         {
           "path": "leaflet.js",
@@ -122,6 +124,7 @@ from it.
       "stylesheets": [
         { "path": "leaflet.css", "hash": "sha256:2c26b4...", "size": 14031 }
       ],
+      "attachments": [],
       "head": null
     }
   ]
@@ -136,29 +139,65 @@ from it.
 
 Each dependency has:
 
-| Field         | Type           | Meaning                                                     |
-| ------------- | -------------- | ----------------------------------------------------------- |
-| `name`        | string         | Its name.                                                   |
-| `version`     | string         | Its version.                                                |
-| `scripts`     | array          | Files to load as scripts, in order.                         |
-| `stylesheets` | array          | Files to load as stylesheets, in order.                     |
-| `head`        | string or null | HTML for the page's `<head>`, from the dependency's `head`. |
+| Field         | Type           | Meaning                                                                                                                       |
+| ------------- | -------------- | ----------------------------------------------------------------------------------------------------------------------------- |
+| `name`        | string         | Its name.                                                                                                                     |
+| `version`     | string         | Its version.                                                                                                                  |
+| `scripts`     | array          | Files to load as scripts, in order.                                                                                           |
+| `stylesheets` | array          | Files to load as stylesheets, in order.                                                                                       |
+| `directory`   | string or null | Its directory, an absolute path on the kernel's machine. `null` for a dependency served from a URL.                           |
+| `attachments` | array          | Its attachments, files that its scripts find with `HTMLWidgets.getAttachmentUrl()`: each with `key` and the fields of a file. |
+| `head`        | string or null | HTML for the page's `<head>`, from the dependency's `head`.                                                                   |
 
 Each file has `path`, relative to the dependency's directory, and either:
 
 - `hash` (`"sha256:<hex>"`, of its bytes) and `size` (bytes), for a file in
-  the R library, to ask R for;
+  the dependency's directory;
 - or `url`, for a dependency that htmltools serves from a URL, which the
   page loads from there.
+
+These are the files the dependency declares. A widget loads others from its
+directory too, which no manifest can list: images and fonts that a
+stylesheet refers to with `url()`, and files that scripts load themselves,
+such as plugins, locales and workers.
 
 A script or a stylesheet may also have `attributes`, an object of the
 attributes of its tag, such as `{"type": "module"}`.
 
-### Files
+### Loading files
 
-The page asks for files by dependency and path, and keeps them by hash: a
-file loads once per page, however many widgets use it. It asks only for
-those it doesn't have, in one message:
+The extension loads files in one of two ways. It chooses, and R supports
+both.
+
+#### Through the Jupyter server
+
+This package also installs an extension of the Jupyter server, which serves
+the files of dependency directories. Where the Jupyter server can read the
+kernel's files, as on a laptop, JupyterHub, Binder or Codespaces, the
+extension registers the widget's directories with it, and gets back a URL
+for each. The view's page loads its dependencies from those URLs, and every
+URL relative to them resolves as on any web server: a widget loads all the
+files in its directories, declared or not.
+
+The Jupyter server serves a directory only:
+
+- to the user of the page, who registers it, under a URL with a token that
+  can't be guessed, since the view's sandboxed page has no cookies;
+- if the files of the manifest that are in it have the sizes and hashes of
+  the manifest: a Jupyter server on another machine, which has a directory
+  of the same name, isn't used.
+
+It answers with `Access-Control-Allow-Origin: *`, since the page's origin is
+opaque, and fonts and `fetch()` make CORS requests: the token, not the
+origin, grants access. This is between the extension and its server
+extension: R only sends the directories and the manifest.
+
+#### Over the comm
+
+Where the Jupyter server can't read the kernel's files, as in JupyterLite or
+with a kernel on another machine, the page asks R for files by dependency
+and path, and keeps them by hash: a file loads once per page, however many
+widgets use it. It asks only for those it doesn't have, in one message:
 
 ```json
 {
@@ -189,12 +228,18 @@ message's buffers, in the order of `files`:
 ```
 
 - **Files beyond the manifest:** the page may ask for any file in a
-  dependency's directory, such as images and fonts that a stylesheet refers
-  to with `url()`. R answers with their hash.
+  dependency's directory. R answers with their hash.
 - **Errors:** a file that doesn't exist, or isn't inside the dependency's
   directory, has `"error": "not-found"` and no buffer. R serves only files
   inside the directories of the widget's dependencies.
 - `request` is chosen by the extension, to match answers with requests.
+
+The extension loads these files from `blob:` URLs, against which nothing
+resolves. It rewrites the `url()` of stylesheets to the files it asks for,
+as a self-contained page does (htmlwidgets' `saveWidget()`, Quarto's
+`embed-resources`), and gives attachments their URLs. Files that scripts
+load themselves don't load this way: the widgets that work are those that
+work in a self-contained page.
 
 ### While it is shown
 
