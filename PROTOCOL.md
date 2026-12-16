@@ -125,6 +125,7 @@ from it.
         { "path": "leaflet.css", "hash": "sha256:2c26b4...", "size": 14031 }
       ],
       "attachments": [],
+      "all_files": true,
       "head": null
     }
   ]
@@ -139,15 +140,16 @@ from it.
 
 Each dependency has:
 
-| Field         | Type           | Meaning                                                                                                                       |
-| ------------- | -------------- | ----------------------------------------------------------------------------------------------------------------------------- |
-| `name`        | string         | Its name.                                                                                                                     |
-| `version`     | string         | Its version.                                                                                                                  |
-| `scripts`     | array          | Files to load as scripts, in order.                                                                                           |
-| `stylesheets` | array          | Files to load as stylesheets, in order.                                                                                       |
-| `directory`   | string or null | Its directory, an absolute path on the kernel's machine. `null` for a dependency served from a URL.                           |
-| `attachments` | array          | Its attachments, files that its scripts find with `HTMLWidgets.getAttachmentUrl()`: each with `key` and the fields of a file. |
-| `head`        | string or null | HTML for the page's `<head>`, from the dependency's `head`.                                                                   |
+| Field         | Type           | Meaning                                                                                                                                         |
+| ------------- | -------------- | ----------------------------------------------------------------------------------------------------------------------------------------------- |
+| `name`        | string         | Its name.                                                                                                                                       |
+| `version`     | string         | Its version.                                                                                                                                    |
+| `scripts`     | array          | Files to load as scripts, in order.                                                                                                             |
+| `stylesheets` | array          | Files to load as stylesheets, in order.                                                                                                         |
+| `directory`   | string or null | Its directory, an absolute path on the kernel's machine. `null` for a dependency served from a URL.                                             |
+| `attachments` | array          | Its attachments, files that its scripts find with `HTMLWidgets.getAttachmentUrl()`: each with `key` and the fields of a file.                   |
+| `all_files`   | boolean        | Whether all the files in its directory are its own, as htmltools' `all_files`. When `false`, only its scripts, stylesheets and attachments are. |
+| `head`        | string or null | HTML for the page's `<head>`, from the dependency's `head`.                                                                                     |
 
 Each file has `path`, relative to the dependency's directory, and either:
 
@@ -156,10 +158,20 @@ Each file has `path`, relative to the dependency's directory, and either:
 - or `url`, for a dependency that htmltools serves from a URL, which the
   page loads from there.
 
-These are the files the dependency declares. A widget loads others from its
-directory too, which no manifest can list: images and fonts that a
-stylesheet refers to with `url()`, and files that scripts load themselves,
-such as plugins, locales and workers.
+These are the files the dependency declares. With `all_files`, which is
+htmltools' default, a widget loads others from its directory too, which no
+manifest can list: images and fonts that a stylesheet refers to with
+`url()`, and files that scripts load themselves, such as plugins, locales
+and workers. Without it, the declared files are all the files of the
+dependency.
+
+The files of a dependency are those that htmltools copies for a page that
+isn't self-contained (`copyDependencyToDir()`): all the files of its
+directory with `all_files`, and its declared files without. Shiny serves
+the whole directory in both cases: a widget that loads files it doesn't
+declare, from a dependency without `all_files`, works in Shiny and not
+here, nor in a page saved with
+htmlwidgets' `saveWidget(selfcontained = FALSE)`.
 
 A script or a stylesheet may also have `attributes`, an object of the
 attributes of its tag, such as `{"type": "module"}`.
@@ -177,15 +189,16 @@ kernel's files, as on a laptop, JupyterHub, Binder or Codespaces, the
 extension registers the widget's directories with it, and gets back a URL
 for each. The view's page loads its dependencies from those URLs, and every
 URL relative to them resolves as on any web server: a widget loads all the
-files in its directories, declared or not.
+files of its dependencies, declared or not.
 
-The Jupyter server serves a directory only:
+The Jupyter server serves only the files of the dependency, as `all_files`
+says, and a directory only:
 
 - to the user of the page, who registers it, under a URL with a token that
   can't be guessed, since the view's sandboxed page has no cookies;
-- if the files of the manifest that are in it have the sizes and hashes of
-  the manifest: a Jupyter server on another machine, which has a directory
-  of the same name, isn't used.
+- if the files of the manifest have the sizes and hashes of the manifest: a
+  Jupyter server on another machine, which has a directory of the same
+  name, isn't used. Without `all_files`, every file it serves is checked.
 
 It answers with `Access-Control-Allow-Origin: *`, since the page's origin is
 opaque, and fonts and `fetch()` make CORS requests: the token, not the
@@ -227,11 +240,11 @@ message's buffers, in the order of `files`:
 }
 ```
 
-- **Files beyond the manifest:** the page may ask for any file in a
-  dependency's directory. R answers with their hash.
-- **Errors:** a file that doesn't exist, or isn't inside the dependency's
-  directory, has `"error": "not-found"` and no buffer. R serves only files
-  inside the directories of the widget's dependencies.
+- **Files beyond the manifest:** the page may ask for any file of a
+  dependency with `all_files` in its directory. R answers with their hash.
+- **Errors:** a file that doesn't exist, or isn't a file of the dependency,
+  has `"error": "not-found"` and no buffer. R serves only the files of the
+  widget's dependencies.
 - `request` is chosen by the extension, to match answers with requests.
 
 The extension loads these files from `blob:` URLs, against which nothing
