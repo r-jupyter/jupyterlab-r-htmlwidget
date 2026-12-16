@@ -279,6 +279,14 @@ work in a self-contained page.
   that type, as `session$sendCustomMessage()` does in Shiny. After `render`,
   R may send the custom messages it sent the widget's views since its last
   payload, in order, so that a new view shows what they changed.
+
+  Messages are JSON as Shiny sends them (its `toJSON()`: `null` for `NULL`,
+  data frames by column). A message may carry HTML dependencies, as the
+  calls of leaflet's proxy do, wherever the widget puts them: each is an
+  entry of the manifest, as in `render`, and the page loads it when the
+  widget's handler asks Shiny to (`Shiny.renderDependencies()`). R serves
+  its files as those of the widget's dependencies.
+
 - **Closing:** either side closes the comm. The extension closes it when the
   output is removed; R forgets the view. R closes the comms of a widget that
   is closed, and the extension then shows that it is no longer available.
