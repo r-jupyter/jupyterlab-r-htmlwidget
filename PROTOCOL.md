@@ -222,8 +222,9 @@ widgets use it. It asks only for those it doesn't have, in one message:
 }
 ```
 
-R answers with the same `method` and `request`, and the files' bytes as the
-message's buffers, in the order of `files`:
+R answers with the same `method` and `request`, the files in the order of
+the request, and their bytes as the message's buffers. Each file found has
+`buffer`, the index of its bytes among the buffers:
 
 ```json
 {
@@ -234,7 +235,8 @@ message's buffers, in the order of `files`:
       "dependency": "leaflet",
       "version": "1.3.1",
       "path": "leaflet.js",
-      "hash": "sha256:9f86d0..."
+      "hash": "sha256:9f86d0...",
+      "buffer": 0
     }
   ]
 }
@@ -267,7 +269,9 @@ work in a self-contained page.
   with the element's id when the widget adds it, and with its type after `:`,
   as `"table_cell_clicked:DT.cellInfo"`. `priority` is `"event"` or absent,
   as in Shiny: an input with `"event"` reaches R every time, even with the
-  same value. The input belongs to the view of the comm it arrives on,
+  same value. Without it, an input whose value hasn't changed is skipped:
+  the extension may send it again, as widgets often set an input twice,
+  and R drops it. The input belongs to the view of the comm it arrives on,
   whatever its name.
 
 - **Custom messages:** R sends `{"method": "custom", "type": "<type>",
