@@ -8,26 +8,24 @@ contract between them.
 
 ## Versions
 
-Version 1 is the first, spoken by the first releases of both. Version 2 is
-a draft (r-jupyter/roadmap#14): nothing speaks it yet, and it may change
-until a release of both does.
+Version 1 is the first, and has not been released. Until a release of both
+sides speaks it, it may still change, and the code is catching up with this
+document (r-jupyter/roadmap#14).
 
 A change that an older side would misunderstand gets a new version, and a
 side may speak several. Fields a side doesn't know are ignored, so adding an
 optional field doesn't need a new version.
 
-- **Version 1:** the R package opens the comm with the version it speaks.
-  The extension closes a comm whose version it does not know, with
-  `{"reason": "unsupported-version", "versions": [...]}`, and the R package
-  then shows the widget as text.
-- **Version 2:** the extension announces the versions it speaks (below),
-  and the R package publishes an output in a version the frontend speaks.
-  The extension opens the comms, with the version of the output. The R
-  package closes a comm whose version it does not know, the same way.
+The extension announces the versions it speaks (below), and the R package
+publishes an output in a version the frontend speaks. The extension opens
+the comms, with the version of the output. The R package closes a comm whose
+version it does not know, with
+`{"reason": "unsupported-version", "versions": [...]}`, the versions it
+speaks.
 
-## Version 2 (draft)
+## Version 1
 
-What changes from version 1:
+In short:
 
 - **The extension announces itself.** R knows, before it publishes an
   output, whether a frontend will render it.
@@ -51,14 +49,13 @@ extension's business, not this protocol's.
 
 The extension registers the capability `r-jupyter.htmlwidget` with
 [jupyterlab-frontend-capabilities](https://github.com/r-jupyter/jupyterlab-frontend-capabilities),
-with the versions it speaks: `{"protocols": [1, 2]}`. The R package checks
-`hera::frontend_has("r-jupyter.htmlwidget", protocol = 2)` before it
+with the versions it speaks: `{"protocols": [1]}`. The R package checks
+`hera::frontend_has("r-jupyter.htmlwidget", protocol = 1)` before it
 publishes an output:
 
 | What the frontends announced       | What R publishes                            |
 | ---------------------------------- | ------------------------------------------- |
-| version 2                          | a version 2 output                          |
-| version 1 only                     | a version 1 output, while R still speaks it |
+| version 1                          | an output of this protocol                  |
 | nothing, or no comms in the kernel | a standalone `text/html` page, and the text |
 
 A frontend that announces nothing, such as nbconvert or papermill, gets the
@@ -70,14 +67,14 @@ R publishes the MIME type `application/vnd.r-jupyter.htmlwidget+json`, with
 the data:
 
 ```json
-{ "version": 2, "widget_id": "5f0c9b2e-3d1a-4c7e-9a51-0e6f2b7d8c43" }
+{ "version": 1, "widget_id": "5f0c9b2e-3d1a-4c7e-9a51-0e6f2b7d8c43" }
 ```
 
 alongside `text/plain`.
 
 | Field       | Type    | Meaning                                                                                                     |
 | ----------- | ------- | ----------------------------------------------------------------------------------------------------------- |
-| `version`   | integer | The protocol version, `2`.                                                                                  |
+| `version`   | integer | The protocol version, `1`.                                                                                  |
 | `widget_id` | string  | The widget's id, a UUID chosen by R, so that the id of a widget from an earlier kernel never names another. |
 
 The output is saved in the notebook. It holds no comm: every page that
@@ -87,7 +84,7 @@ renders it opens one.
 
 1. **The extension opens a comm** to the target `r-jupyter.htmlwidget`, which
    the R package registers in the kernel, with the data of the output:
-   `{"version": 2, "widget_id": "<id>"}`. There is one comm for each view: an
+   `{"version": 1, "widget_id": "<id>"}`. There is one comm for each view: an
    output rendered in two pages is two views of the same widget.
 2. **R answers with `render`**, below, on that comm. If R doesn't know the
    widget, because it was closed or the kernel restarted, it closes the comm
@@ -228,42 +225,9 @@ message's buffers, in the order of `files`:
 
 From r-jupyter/roadmap#14, the ones that change this protocol:
 
-- Whether a version 2 output also carries the standalone page, for exports
+- Whether an output also carries the standalone page, for exports
   and notebooks opened without their kernel.
 - Whether the replay of custom messages is capped.
 - Whether R also sends an input's last value to a new view.
 - Files that DT's server-side processing and `session$registerDataObj()`
   serve over Shiny's HTTP server.
-
-## Version 1
-
-### Showing a widget
-
-1. **R opens the comm** to the target `r-jupyter.htmlwidget`, with the data
-   `{"version": 1}`. There is one comm for each view of a widget.
-2. **R publishes the output**, with the MIME type
-   `application/vnd.r-jupyter.htmlwidget+json` and the data
-   `{"comm_id": "<the comm's id>", "version": 1}`, alongside `text/plain`.
-   The extension renders it; other frontends show the text.
-3. **The extension asks for what it needs**, over the comm, and R replies
-   with a message of the same `method`:
-
-| The extension sends          | R replies                                                                                                                                            |
-| ---------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `{"method": "runtime"}`      | `{"method": "runtime", "content": "<htmlwidgets.js, base64>"}`, once for the page                                                                    |
-| `{"method": "dependencies"}` | `{"method": "dependencies", "dependencies": [{"name", "version", "scripts": [<URL>], "stylesheets": [<URL>]}]}`, URLs served by R over loopback HTTP |
-| `{"method": "init"}`         | `{"method": "init", "payload": "<the widget's HTML>"}`                                                                                               |
-
-4. **The extension renders the widget** and sends
-   `{"method": "initialized", "id": "<the widget element's id>"}`.
-
-### While it is shown
-
-- **Inputs:** the extension sends `{"method": "input", "name":
-"<element id>_<input>", "value": <JSON>}` when the widget sets a
-  Shiny-style input.
-- **Custom messages:** R sends `{"method": "custom", "type": "<type>",
-"message": <JSON>}`, which the extension passes to the widget's handler
-  for that type.
-- **Closing:** either side closes the comm. The extension then removes the
-  widget; R forgets the view.
