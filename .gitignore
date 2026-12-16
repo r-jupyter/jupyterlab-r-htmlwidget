@@ -126,3 +126,6 @@ dmypy.json
 
 jupyter.htmlwidgets.Rcheck
 jupyter.htmlwidgets_*.tar.gz
+
+# Jest
+junit.xml
