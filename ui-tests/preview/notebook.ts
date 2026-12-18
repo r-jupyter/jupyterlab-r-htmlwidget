@@ -9,18 +9,20 @@ import * as path from 'path';
  */
 export const NOTEBOOK = 'htmlwidgets.ipynb';
 
-/** Opens a copy of the example notebook, on the xeus-r kernel. */
+/**
+ * Opens a copy of a notebook, on the xeus-r kernel: the example notebook,
+ * or another, by its path.
+ */
 export async function openNotebook(
   page: IJupyterLabPageFixture,
-  tmpPath: string
+  tmpPath: string,
+  notebook = path.resolve(__dirname, '..', '..', 'examples', NOTEBOOK)
 ): Promise<void> {
+  const name = path.basename(notebook);
   await page.goto();
-  await page.contents.uploadFile(
-    path.resolve(__dirname, '..', '..', 'examples', NOTEBOOK),
-    `${tmpPath}/${NOTEBOOK}`
-  );
-  await page.notebook.openByPath(`${tmpPath}/${NOTEBOOK}`);
-  await page.notebook.activate(NOTEBOOK);
+  await page.contents.uploadFile(notebook, `${tmpPath}/${name}`);
+  await page.notebook.openByPath(`${tmpPath}/${name}`);
+  await page.notebook.activate(name);
   await idle(page);
 }
 
