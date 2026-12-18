@@ -48,10 +48,19 @@ test('the example notebook', async ({ page, tmpPath }) => {
       .toMatch(/\[1\] 12 13/);
   });
 
+  await test.step("leaflet's proxy drives it", async () => {
+    await run(page, 'leafletProxy(');
+    await expect
+      .poll(() => output(page, 'm$inputs$zoom # after the proxy'), {
+        timeout: 60000
+      })
+      .toContain('[1] 8');
+  });
+
   await test.step('update_widget() renders it again', async () => {
     await run(page, 'update_widget(');
     await expect
-      .poll(() => output(page, 'm$inputs$zoom', 1), { timeout: 60000 })
+      .poll(() => output(page, 'm$inputs$zoom', 2), { timeout: 60000 })
       .toContain('[1] 5');
   });
 
