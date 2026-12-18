@@ -57,6 +57,9 @@ r-dygraphs = "*"
 r-echarts4r = "*"
 r-crosstalk = "*"
 r-shiny = "*"
+# What the other notebooks of examples/ use: web services.
+r-httr2 = "*"
+r-tidygeocoder = "*"
 # JupyterLab, the server extension's tests, and building the extensions.
 jupyterlab = ">=4.7,<5"
 hatchling = "*"
