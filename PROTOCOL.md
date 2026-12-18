@@ -95,7 +95,8 @@ renders it opens one.
    with `{"reason": "unknown-widget"}`. The extension then shows that the
    widget is no longer available, and the output's text.
 3. **The extension loads the files** (below), renders the view, and sends
-   `{"method": "rendered"}`.
+   `{"method": "rendered"}`. R needn't wait for it: it may send custom
+   messages right after `render` (see [Order](#order-and-new-payloads)).
 
 If the kernel doesn't know the target, because jupyter.htmlwidgets isn't
 loaded, the comm is closed with no data, and the extension shows the same as
@@ -293,6 +294,31 @@ work in a self-contained page.
 - **Closing:** either side closes the comm. The extension closes it when the
   output is removed; R forgets the view. R closes the comms of a widget that
   is closed, and the extension then shows that it is no longer available.
+
+### Order, and new payloads
+
+The messages of a comm are applied in the order they arrive, R sending
+them in the order it makes them:
+
+- **A custom message waits for the render before it:** the extension
+  applies it once the view's page has loaded the render's dependencies
+  and rendered the widget, and once the dependencies that the message
+  carries have loaded. R sends `render` and the replayed custom messages
+  at once, without waiting for `rendered`, and a view with no file cached
+  still shows them.
+- **A `render` replaces what came before it.** The extension drops the
+  work of earlier messages that it hasn't finished: a render it is still
+  loading, custom messages it hasn't applied, and the files they asked
+  for. It doesn't wait for them before it starts the new render. Those
+  custom messages are the ones R forgot with the payload, and doesn't
+  replay to a view that opens after it.
+- **R serves files for the payload it has:** the dependencies of the last
+  `render`, and those of the custom messages sent since. A request for the
+  files of an earlier payload may get `"error": "not-found"`, for work
+  that a `render` already replaced. The answers keep the order of the
+  requests: one that comes after a `render` sees the new payload.
+
+`rendered` tells R that a view shows the widget. R may ignore it.
 
 ### Open questions
 
