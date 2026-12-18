@@ -13,7 +13,11 @@ export default defineConfig([
       'coverage',
       '**/*.js',
       '**/*.d.ts',
-      '.venv'
+      '.venv',
+      '.pixi',
+      '.preview',
+      'legacy',
+      'ui-tests'
     ]
   },
   js.configs.recommended,
@@ -33,7 +37,7 @@ export default defineConfig([
         ...globals.node
       },
       parserOptions: {
-        project: 'tsconfig.json',
+        project: ['tsconfig.json', 'tsconfig.test.json'],
         sourceType: 'module'
       }
     },
