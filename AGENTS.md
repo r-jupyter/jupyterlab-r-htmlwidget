@@ -28,7 +28,15 @@ extension `jupyterlab_r_htmlwidget`, which renders them.
 - The R package that sends the widgets, `jupyter.htmlwidgets`, is in
   [r-jupyter/jupyter.htmlwidgets](https://github.com/r-jupyter/jupyter.htmlwidgets).
   It was in `r/` until #31.
-- `examples/`: notebooks that use both.
+- `examples/`: notebooks that use both. `examples/htmlwidgets.ipynb` is
+  the preview's, and its Playwright test finds cells by how their source
+  starts (`ui-tests/preview/`): keep those starts when editing it.
+- The preview (`pixi.toml`, `preview/`): the xeus-r kernel built from
+  source, hera, jupyter.htmlwidgets and frontend-capabilities at the
+  commits of `preview/pins.txt`, and this checkout, all in `.pixi/` and
+  `.preview/`. `pixi run preview` opens the example notebook;
+  `pixi run preview-test` is the integration test, run by
+  `.github/workflows/preview.yml` on main, weekly and on demand.
 - The extension announces `r-jupyter.htmlwidget` and its protocols to
   kernels through
   [jupyterlab-frontend-capabilities](https://github.com/r-jupyter/jupyterlab-frontend-capabilities)'s

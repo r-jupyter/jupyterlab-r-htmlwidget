@@ -1,0 +1,76 @@
+# The tools to build, test and try the extension: pixi run <task>.
+#
+# The preview environment runs the extension with R: it builds the xeus-r
+# kernel, installs hera, jupyter.htmlwidgets and the JupyterLab extensions of
+# preview/pins.txt, and the extension from this checkout, to try
+# examples/htmlwidgets.ipynb and test it with Playwright, from end to end.
+[workspace]
+name = "jupyterlab-r-htmlwidget"
+channels = ["conda-forge"]
+platforms = ["linux-64", "osx-64", "osx-arm64", "win-64"]
+
+[dependencies]
+python = ">=3.11"
+pip = "*"
+nodejs = ">=22"
+jupyterlab = ">=4.0.0,<5"
+
+[tasks]
+install = "jlpm install"
+build = { cmd = "jlpm build", depends-on = ["install"] }
+test = { cmd = "jlpm test", depends-on = ["install"] }
+lint = { cmd = "jlpm lint:check", depends-on = ["install"] }
+
+[feature.preview]
+# xeus-r doesn't build on Windows from here yet.
+platforms = ["linux-64", "osx-64", "osx-arm64"]
+
+[feature.preview.dependencies]
+# Building xeus-r.
+cmake = "*"
+ninja = "*"
+make = "*"
+cxx-compiler = "*"
+xeus = ">=7.0.0"
+xeus-zmq = ">=5.0.0,<6"
+nlohmann_json = "*"
+r-cpp11 = "*"
+# R, and the packages that xeus-r, hera and jupyter.htmlwidgets import.
+r-base = ">=4.5"
+r-cli = "*"
+r-digest = "*"
+r-htmltools = "*"
+r-httpuv = "*"
+r-jsonlite = "*"
+r-r6 = "*"
+r-rlang = "*"
+r-withr = "*"
+# The widgets of the example notebook.
+r-htmlwidgets = "*"
+r-leaflet = "*"
+r-dt = "*"
+# JupyterLab, the server extension's tests, and building the extensions.
+jupyterlab = ">=4.7,<5"
+hatchling = "*"
+hatch-jupyter-builder = "*"
+hatch-nodejs-version = "*"
+jupyter-builder = ">=1.2.0,<2"
+# Fetching the sources of preview/pins.txt.
+curl = "*"
+
+[feature.preview.activation.env]
+# Keep the preview apart from your own Jupyter and R setup: its settings,
+# kernels and extensions, and your R library and profile.
+JUPYTER_CONFIG_DIR = "$PIXI_PROJECT_ROOT/.preview/jupyter/config"
+JUPYTER_DATA_DIR = "$PIXI_PROJECT_ROOT/.preview/jupyter/data"
+R_LIBS_USER = "$CONDA_PREFIX/lib/R/library"
+R_ENVIRON_USER = "/dev/null"
+R_PROFILE_USER = "/dev/null"
+
+[feature.preview.tasks]
+preview-setup = { cmd = "bash preview/setup.sh", description = "Build xeus-r, install the R packages and extensions of preview/pins.txt, and the extension from this checkout" }
+preview = { cmd = "jupyter lab examples/htmlwidgets.ipynb", depends-on = ["preview-setup"], description = "Open the example notebook in JupyterLab, with R" }
+preview-test = { cmd = "bash preview/test.sh", depends-on = ["preview-setup"], description = "Run the example notebook in JupyterLab, with Playwright" }
+
+[environments]
+preview = { features = ["preview"], no-default-feature = false }

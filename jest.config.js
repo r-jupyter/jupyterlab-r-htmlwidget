@@ -20,5 +20,12 @@ module.exports = {
   collectCoverageFrom: ['src/**/*.{ts,tsx}', '!src/**/*.d.ts'],
   coverageReporters: ['lcov', 'text'],
   testRegex: 'src/.*/.*.spec.ts[x]?$',
+  // The preview's environment, and the sources it builds.
+  testPathIgnorePatterns: [
+    '/node_modules/',
+    '<rootDir>/.pixi/',
+    '<rootDir>/.preview/'
+  ],
+  modulePathIgnorePatterns: ['<rootDir>/.pixi/', '<rootDir>/.preview/'],
   transformIgnorePatterns: [`/node_modules/(?!${esModules}).*`]
 };

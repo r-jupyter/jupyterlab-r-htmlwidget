@@ -14,7 +14,10 @@ export default defineConfig([
       '**/*.js',
       '**/*.d.ts',
       '.venv',
-      'legacy'
+      '.pixi',
+      '.preview',
+      'legacy',
+      'ui-tests'
     ]
   },
   js.configs.recommended,
