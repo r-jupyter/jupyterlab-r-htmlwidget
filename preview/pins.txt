@@ -7,5 +7,5 @@
 # kind      repository                                  commit
 kernel      jupyter-xeus/xeus-r                         747f9341a454f573a894810167657e294d39994f
 r           r-jupyter/hera                              07107667bda3f7964700998e87a3d17305293d36
-r           r-jupyter/jupyter.htmlwidgets               41bd2bd032f61d5e58aee7b38b57dbba4174db44
+r           r-jupyter/jupyter.htmlwidgets               8881b6769c36496dc1053e6a0cbb6d3b86a4f311
 extension   r-jupyter/jupyterlab-frontend-capabilities  b499415c3d9b55fb2977be3f7158437835f9dcca

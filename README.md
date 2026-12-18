@@ -100,7 +100,10 @@ pixi run preview-test
 
 runs the notebook with Playwright, as CI does
 ([.github/workflows/preview.yml](.github/workflows/preview.yml)): both
-sides of the protocol, from end to end.
+sides of the protocol, from end to end. It also runs the notebooks of
+`ui-tests/preview/`: the order of a view's messages, and the
+compatibility matrix of [COMPATIBILITY.md](COMPATIBILITY.md), which
+widgets render, send their inputs to R, and follow their proxies.
 
 ## Contributing
 
