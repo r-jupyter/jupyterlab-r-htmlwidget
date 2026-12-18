@@ -54,13 +54,16 @@ with the versions it speaks: `{"protocols": [1]}`. The R package checks
 `hera::frontend_has("r-jupyter.htmlwidget", protocol = 1)` before it
 publishes an output:
 
-| What the frontends announced       | What R publishes                            |
-| ---------------------------------- | ------------------------------------------- |
-| version 1                          | an output of this protocol                  |
-| nothing, or no comms in the kernel | a standalone `text/html` page, and the text |
+| Where                          | What R publishes                                     |
+| ------------------------------ | ---------------------------------------------------- |
+| a frontend announced version 1 | an output of this protocol, and its text             |
+| no frontend announced it       | text that names this extension                       |
+| the kernel has no comms        | text that asks for a notebook with the xeus-r kernel |
 
-A frontend that announces nothing, such as nbconvert or papermill, gets the
-standalone page.
+Widgets never render statically: there is no `text/html` page, in the
+output or instead of it. A frontend that announces nothing, such as
+nbconvert or papermill, or a JupyterLab without this extension, gets the
+text.
 
 ### The output
 
@@ -295,8 +298,6 @@ work in a self-contained page.
 
 From r-jupyter/roadmap#14, the ones that change this protocol:
 
-- Whether an output also carries the standalone page, for exports
-  and notebooks opened without their kernel.
 - Whether the replay of custom messages is capped.
 - Whether R also sends an input's last value to a new view.
 - Files that DT's server-side processing and `session$registerDataObj()`
