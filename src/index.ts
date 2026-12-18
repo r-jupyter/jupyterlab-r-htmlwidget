@@ -53,7 +53,7 @@ const plugin: JupyterFrontEndPlugin<void> = {
         });
       } else {
         console.warn(
-          'htmlwidget: jupyterlab-frontend-capabilities is not installed, so kernels show htmlwidgets as static pages.'
+          'htmlwidget: jupyterlab-frontend-capabilities is not installed, so kernels show htmlwidgets as text.'
         );
       }
     });
