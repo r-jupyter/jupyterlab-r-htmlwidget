@@ -6,3 +6,5 @@ node_modules
 jupyterlab_r_htmlwidget
 eslint.config.mjs
 .venv
+.pixi
+.preview

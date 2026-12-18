@@ -3,3 +3,17 @@
 
     https://jupyterlab.readthedocs.io/en/stable/developer/css.html
 */
+
+.jp-RHTMLWidget-frame {
+  display: block;
+  width: 100%;
+  height: 0;
+  border: 0;
+}
+
+.jp-RHTMLWidget-status {
+  padding: var(--jp-code-padding);
+  color: var(--jp-ui-font-color2);
+  font-family: var(--jp-ui-font-family);
+  font-size: var(--jp-ui-font-size1);
+}
