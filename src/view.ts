@@ -17,6 +17,7 @@ import {
   MIME_TYPE,
   PROTOCOL_VERSIONS
 } from './protocol';
+import { RenderQueue } from './queue';
 
 /**
  * A view of a widget: the output of a notebook, rendered live. It opens a
@@ -137,10 +138,10 @@ export class HTMLWidgetView extends Widget implements IRenderMime.IRenderer {
   ): void {
     switch (message.method) {
       case 'render':
-        this.enqueue(() => this.render(message));
+        this._queue.add(current => this.render(message, current), true);
         break;
       case 'custom':
-        this.enqueue(() => this.custom(message));
+        this._queue.add(current => this.custom(message, current));
         break;
       case 'files':
         this.answerFiles(message, buffers);
@@ -148,20 +149,25 @@ export class HTMLWidgetView extends Widget implements IRenderMime.IRenderer {
     }
   }
 
-  /** Messages are handled in order: a custom message waits for render. */
-  private enqueue(task: () => Promise<void>): void {
-    this._queue = this._queue.then(task).catch(error => {
-      console.error('htmlwidget:', error);
-    });
-  }
-
-  /** A new page for each render, as for a new payload. */
-  private async render(message: IRenderMessage): Promise<void> {
+  /**
+   * A new page for each render, as for a new payload. A later render
+   * replaces it, while it loads too.
+   */
+  private async render(
+    message: IRenderMessage,
+    current: () => boolean
+  ): Promise<void> {
     const dependencies = await prepareDependencies(
       message.dependencies,
       this.fetchFiles
     );
+    if (!current()) {
+      return;
+    }
     const frame = await this.newFrame();
+    if (!current()) {
+      return;
+    }
     this.postToFrame(frame, {
       type: 'render',
       html: message.html,
@@ -170,8 +176,14 @@ export class HTMLWidgetView extends Widget implements IRenderMime.IRenderer {
     });
   }
 
-  /** The dependencies a custom message carries load before it. */
-  private async custom(message: ICustomMessage): Promise<void> {
+  /**
+   * The dependencies a custom message carries load before it. The page's
+   * own queue applies it after the render before it.
+   */
+  private async custom(
+    message: ICustomMessage,
+    current: () => boolean
+  ): Promise<void> {
     const frame = this._frame;
     if (!frame) {
       return;
@@ -179,12 +191,18 @@ export class HTMLWidgetView extends Widget implements IRenderMime.IRenderer {
     const manifest = findDependencies(message.message);
     if (manifest.length) {
       const dependencies = await prepareDependencies(manifest, this.fetchFiles);
+      if (!current()) {
+        return;
+      }
       const id = ++this._requests;
       const loaded = new Promise<void>(resolve => {
         this._dependenciesLoaded.set(id, resolve);
       });
       this.postToFrame(frame, { type: 'dependencies', id, dependencies });
       await loaded;
+      if (!current()) {
+        return;
+      }
     }
     this.postToFrame(frame, {
       type: 'custom',
@@ -302,7 +320,7 @@ export class HTMLWidgetView extends Widget implements IRenderMime.IRenderer {
     this._status = null;
     this._fileRequests.clear();
     this._dependenciesLoaded.clear();
-    this._queue = Promise.resolve();
+    this._queue.clear();
   }
 
   private _sessionContext: ISessionContext | null;
@@ -311,7 +329,7 @@ export class HTMLWidgetView extends Widget implements IRenderMime.IRenderer {
   private _frame: HTMLIFrameElement | null = null;
   private _frameReady: (() => void) | null = null;
   private _status: HTMLElement | null = null;
-  private _queue: Promise<void> = Promise.resolve();
+  private _queue = new RenderQueue();
   private _requests = 0;
   private _renderings = 0;
   private _fileRequests = new Map<number, (answer: IFilesAnswer) => void>();
