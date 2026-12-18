@@ -55,7 +55,13 @@ export class HTMLWidgetView extends Widget implements IRenderMime.IRenderer {
       return;
     }
 
-    const kernel = this._sessionContext?.session?.kernel;
+    // A page that opens a notebook renders its outputs before it connects
+    // to the notebook's kernel: the view waits for the session.
+    const rendering = ++this._renderings;
+    const kernel = await this.kernel();
+    if (rendering !== this._renderings || this.isDisposed) {
+      return;
+    }
     if (!kernel) {
       this.showStatus(
         this._trans.__('No kernel: run the cell to show the widget live.')
@@ -73,6 +79,22 @@ export class HTMLWidgetView extends Widget implements IRenderMime.IRenderer {
     this.reset();
     window.removeEventListener('message', this.onFrameMessage);
     super.dispose();
+  }
+
+  /** The notebook's kernel, once its session is ready, if it has one. */
+  private async kernel(): Promise<Kernel.IKernelConnection | null> {
+    const sessionContext = this._sessionContext;
+    if (!sessionContext) {
+      return null;
+    }
+    if (!sessionContext.session?.kernel && !sessionContext.isReady) {
+      try {
+        await sessionContext.ready;
+      } catch {
+        return null;
+      }
+    }
+    return sessionContext.session?.kernel ?? null;
   }
 
   private openComm(kernel: Kernel.IKernelConnection, data: IOutputData): void {
@@ -291,6 +313,7 @@ export class HTMLWidgetView extends Widget implements IRenderMime.IRenderer {
   private _status: HTMLElement | null = null;
   private _queue: Promise<void> = Promise.resolve();
   private _requests = 0;
+  private _renderings = 0;
   private _fileRequests = new Map<number, (answer: IFilesAnswer) => void>();
   private _dependenciesLoaded = new Map<number, () => void>();
 }
