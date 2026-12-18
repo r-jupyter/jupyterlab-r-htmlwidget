@@ -54,13 +54,16 @@ with the versions it speaks: `{"protocols": [1]}`. The R package checks
 `hera::frontend_has("r-jupyter.htmlwidget", protocol = 1)` before it
 publishes an output:
 
-| What the frontends announced       | What R publishes                            |
-| ---------------------------------- | ------------------------------------------- |
-| version 1                          | an output of this protocol                  |
-| nothing, or no comms in the kernel | a standalone `text/html` page, and the text |
+| Where                          | What R publishes                                     |
+| ------------------------------ | ---------------------------------------------------- |
+| a frontend announced version 1 | an output of this protocol, and its text             |
+| no frontend announced it       | text that names this extension                       |
+| the kernel has no comms        | text that asks for a notebook with the xeus-r kernel |
 
-A frontend that announces nothing, such as nbconvert or papermill, gets the
-standalone page.
+Widgets never render statically: there is no `text/html` page, in the
+output or instead of it. A frontend that announces nothing, such as
+nbconvert or papermill, or a JupyterLab without this extension, gets the
+text.
 
 ### The output
 
@@ -222,8 +225,9 @@ widgets use it. It asks only for those it doesn't have, in one message:
 }
 ```
 
-R answers with the same `method` and `request`, and the files' bytes as the
-message's buffers, in the order of `files`:
+R answers with the same `method` and `request`, the files in the order of
+the request, and their bytes as the message's buffers. Each file found has
+`buffer`, the index of its bytes among the buffers:
 
 ```json
 {
@@ -234,7 +238,8 @@ message's buffers, in the order of `files`:
       "dependency": "leaflet",
       "version": "1.3.1",
       "path": "leaflet.js",
-      "hash": "sha256:9f86d0..."
+      "hash": "sha256:9f86d0...",
+      "buffer": 0
     }
   ]
 }
@@ -267,7 +272,9 @@ work in a self-contained page.
   with the element's id when the widget adds it, and with its type after `:`,
   as `"table_cell_clicked:DT.cellInfo"`. `priority` is `"event"` or absent,
   as in Shiny: an input with `"event"` reaches R every time, even with the
-  same value. The input belongs to the view of the comm it arrives on,
+  same value. Without it, an input whose value hasn't changed is skipped:
+  the extension may send it again, as widgets often set an input twice,
+  and R drops it. The input belongs to the view of the comm it arrives on,
   whatever its name.
 
 - **Custom messages:** R sends `{"method": "custom", "type": "<type>",
@@ -275,6 +282,14 @@ work in a self-contained page.
   that type, as `session$sendCustomMessage()` does in Shiny. After `render`,
   R may send the custom messages it sent the widget's views since its last
   payload, in order, so that a new view shows what they changed.
+
+  Messages are JSON as Shiny sends them (its `toJSON()`: `null` for `NULL`,
+  data frames by column). A message may carry HTML dependencies, as the
+  calls of leaflet's proxy do, wherever the widget puts them: each is an
+  entry of the manifest, as in `render`, and the page loads it when the
+  widget's handler asks Shiny to (`Shiny.renderDependencies()`). R serves
+  its files as those of the widget's dependencies.
+
 - **Closing:** either side closes the comm. The extension closes it when the
   output is removed; R forgets the view. R closes the comms of a widget that
   is closed, and the extension then shows that it is no longer available.
@@ -283,8 +298,6 @@ work in a self-contained page.
 
 From r-jupyter/roadmap#14, the ones that change this protocol:
 
-- Whether an output also carries the standalone page, for exports
-  and notebooks opened without their kernel.
 - Whether the replay of custom messages is capped.
 - Whether R also sends an input's last value to a new view.
 - Files that DT's server-side processing and `session$registerDataObj()`
