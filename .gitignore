@@ -129,3 +129,10 @@ jupyter.htmlwidgets_*.tar.gz
 
 # Jest
 junit.xml
+
+ui-tests/test-results/
+ui-tests/playwright-report/
+
+# pixi environments, and the preview: its build, settings and kernels
+.pixi/
+.preview/
