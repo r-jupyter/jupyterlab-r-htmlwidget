@@ -208,16 +208,19 @@ export function frameMain(): void {
 
   // Render the widgets as Shiny does, through the output bindings that
   // htmlwidgets registers. Leaflet, for one, registers its map for proxies
-  // only for Shiny outputs.
+  // only for Shiny outputs. The page finds their elements itself, as the
+  // bindings would: their find() needs jQuery, which Shiny always has and
+  // widgets such as reactable or echarts4r don't load.
   const renderWidgets = () => {
     const widgets = document.querySelectorAll<HTMLElement>('.html-widget');
     widgets.forEach(el => {
       el.classList.add('html-widget-output', 'shiny-bound-output');
     });
-    const $ = (window as any).jQuery;
     for (const { binding, name } of outputBindings.getBindings()) {
-      const found = binding.find($ ? $(document) : document);
-      for (const el of Array.from(found as ArrayLike<HTMLElement>)) {
+      const found = document.querySelectorAll<HTMLElement>(
+        `.html-widget-output.${CSS.escape(name)}`
+      );
+      for (const el of Array.from(found)) {
         const script = document.querySelector(`script[data-for="${el.id}"]`);
         if (!script || !script.textContent) {
           continue;

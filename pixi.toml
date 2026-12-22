@@ -45,10 +45,18 @@ r-jsonlite = "*"
 r-r6 = "*"
 r-rlang = "*"
 r-withr = "*"
-# The widgets of the example notebook.
+# The widgets of the example notebook, and of the compatibility matrix
+# (COMPATIBILITY.md). shiny, as widgets' proxies check that it is installed.
 r-htmlwidgets = "*"
 r-leaflet = "*"
 r-dt = "*"
+r-plotly = "*"
+r-reactable = "*"
+r-visnetwork = "*"
+r-dygraphs = "*"
+r-echarts4r = "*"
+r-crosstalk = "*"
+r-shiny = "*"
 # JupyterLab, the server extension's tests, and building the extensions.
 jupyterlab = ">=4.7,<5"
 hatchling = "*"

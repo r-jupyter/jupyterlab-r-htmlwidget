@@ -37,6 +37,9 @@ extension `jupyterlab_r_htmlwidget`, which renders them.
   `.preview/`. `pixi run preview` opens the example notebook;
   `pixi run preview-test` is the integration test, run by
   `.github/workflows/preview.yml` on main, weekly and on demand.
+- `COMPATIBILITY.md`: which widgets work, as `ui-tests/preview/matrix.spec.ts`
+  checks with `matrix.ipynb`. A change to one changes the other; a widget
+  that doesn't work yet is a `test.fail()`.
 - The extension announces `r-jupyter.htmlwidget` and its protocols to
   kernels through
   [jupyterlab-frontend-capabilities](https://github.com/r-jupyter/jupyterlab-frontend-capabilities)'s

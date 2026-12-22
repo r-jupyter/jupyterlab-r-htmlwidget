@@ -1,0 +1,171 @@
+import { expect, test } from '@jupyterlab/galata';
+import type { IJupyterLabPageFixture } from '@jupyterlab/galata';
+import * as path from 'path';
+
+import { frame, openNotebook, output, run } from './notebook';
+
+/**
+ * The compatibility matrix (COMPATIBILITY.md), with matrix.ipynb: for each
+ * widget, whether it renders, whether its inputs reach R, and whether its
+ * proxy drives it. What doesn't work yet is marked `test.fail()`: such a
+ * test fails the run once it passes, to update the matrix.
+ */
+
+test.use({ autoGoto: false });
+
+const NOTEBOOK = path.resolve(__dirname, 'matrix.ipynb');
+
+/** Opens matrix.ipynb, and loads the packages. */
+async function setup(page: IJupyterLabPageFixture, tmpPath: string) {
+  await openNotebook(page, tmpPath, NOTEBOOK);
+  await run(page, 'library(leaflet)');
+}
+
+/** Shows a widget, and waits for its page to have `selector`. */
+async function renders(
+  page: IJupyterLabPageFixture,
+  cell: string,
+  selector: string
+) {
+  const ran = await run(page, cell);
+  await expect(frame(ran).locator(selector).first()).toBeVisible({
+    timeout: 60000
+  });
+  return ran;
+}
+
+/** Polls a cell's output until it matches. */
+async function outputs(
+  page: IJupyterLabPageFixture,
+  cell: string,
+  expected: string | RegExp,
+  timeout = 60000
+) {
+  await expect.poll(() => output(page, cell), { timeout }).toMatch(expected);
+}
+
+test('leaflet', async ({ page, tmpPath }) => {
+  await setup(page, tmpPath);
+  await test.step('renders', () =>
+    renders(page, 'map <- as_widget(', '.leaflet-container'));
+  await test.step('inputs reach R', () =>
+    outputs(page, 'map$inputs$zoom', /\[1\] 12/));
+  await test.step('its proxy drives it', async () => {
+    await run(page, 'leafletProxy(');
+    await outputs(page, 'map$inputs$zoom # after the proxy', /\[1\] 6/);
+  });
+});
+
+test('DT', async ({ page, tmpPath }) => {
+  await setup(page, tmpPath);
+  const table = await renders(
+    page,
+    'table <- as_widget(',
+    'table.dataTable tbody tr'
+  );
+  await test.step('inputs reach R', async () => {
+    await frame(table).locator('table.dataTable tbody tr').first().click();
+    await outputs(page, 'table$inputs$rows_selected', /\[1\] 1/);
+  });
+  await test.step('its proxy drives it', async () => {
+    await run(page, 'dataTableProxy(');
+    await outputs(
+      page,
+      'table$inputs$rows_selected # after the proxy',
+      /\[1\] 2 3/
+    );
+  });
+});
+
+test('plotly', async ({ page, tmpPath }) => {
+  await setup(page, tmpPath);
+  const plot = await renders(page, 'plot <- as_widget(', '.main-svg');
+  await test.step('inputs reach R', () =>
+    outputs(page, 'sort(names(plot$inputs))', /plotly_afterplot-A/));
+  await test.step('its proxy drives it', async () => {
+    await run(page, 'plotlyProxy(');
+    await expect(frame(plot).locator('.gtitle')).toHaveText('Moved', {
+      timeout: 60000
+    });
+    await outputs(page, 'plot$inputs[["plotly_relayout-A"]]', /Moved/);
+  });
+});
+
+test('reactable renders', async ({ page, tmpPath }) => {
+  await setup(page, tmpPath);
+  await renders(page, 'rt <- as_widget(', '.rt-table');
+});
+
+test('reactable: inputs and proxy', async ({ page, tmpPath }) => {
+  // reactable reads its output id from data-reactable-output, which
+  // reactableOutput() adds in Shiny.
+  test.fail();
+  await setup(page, tmpPath);
+  await renders(page, 'rt <- as_widget(', '.rt-table');
+  await outputs(page, 'sort(names(rt$inputs))', /selected/, 15000);
+});
+
+test('visNetwork', async ({ page, tmpPath }) => {
+  await setup(page, tmpPath);
+  await test.step('renders', () =>
+    renders(page, 'net <- as_widget(', 'canvas'));
+  await test.step('inputs reach R', () =>
+    outputs(page, 'net$inputs$initialized', /\[1\] TRUE/));
+  await test.step('its proxy drives it', async () => {
+    await run(page, '# visNetworkProxy()');
+    await outputs(page, 'net$inputs$selectedNodes', /\[1\] 2/);
+  });
+});
+
+test('dygraphs', async ({ page, tmpPath }) => {
+  await setup(page, tmpPath);
+  await test.step('renders', () => renders(page, 'dy <- as_widget(', 'canvas'));
+  await test.step('inputs reach R', () =>
+    outputs(page, 'sort(names(dy$inputs))', /date_window/));
+});
+
+test('echarts4r', async ({ page, tmpPath }) => {
+  await setup(page, tmpPath);
+  const chart = await renders(page, 'chart <- as_widget(', '#chart canvas');
+  // The page of the chart, to ask echarts where its points are.
+  const chartPage = async () => {
+    const handle = await chart
+      .locator('iframe.jp-RHTMLWidget-frame')
+      .elementHandle();
+    return (await handle!.contentFrame())!;
+  };
+  await test.step('inputs reach R', async () => {
+    // As the pointer over the third point: echarts' own event, which the
+    // widget turns into inputs.
+    const inPage = await chartPage();
+    await inPage.evaluate(() => {
+      const echarts = (window as any).echarts;
+      const instance = echarts.getInstanceByDom(
+        document.getElementById('chart')
+      );
+      instance.trigger('mouseover', {
+        data: [3, 3],
+        dataIndex: 2,
+        seriesName: 'y'
+      });
+    });
+    await outputs(page, 'chart$inputs$mouseover_row', /\[1\] 3/);
+  });
+  await test.step('its proxy drives it', async () => {
+    await run(page, '# e_append1_p()');
+    const inPage = await chartPage();
+    await expect
+      .poll(
+        () =>
+          inPage.evaluate(() => {
+            const echarts = (window as any).echarts;
+            const instance = echarts.getInstanceByDom(
+              document.getElementById('chart')
+            );
+            return instance.getOption().series[0].data.length;
+          }),
+        { timeout: 60000 }
+      )
+      .toBe(4);
+  });
+});
