@@ -215,6 +215,11 @@ export function frameMain(): void {
     const widgets = document.querySelectorAll<HTMLElement>('.html-widget');
     widgets.forEach(el => {
       el.classList.add('html-widget-output', 'shiny-bound-output');
+      // As reactableOutput() does: reactable names its inputs and its
+      // handler for custom messages after it.
+      if (el.classList.contains('reactable')) {
+        el.setAttribute('data-reactable-output', el.id);
+      }
     });
     for (const { binding, name } of outputBindings.getBindings()) {
       const found = document.querySelectorAll<HTMLElement>(
