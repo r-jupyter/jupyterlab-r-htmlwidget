@@ -1,3 +1,8 @@
+# A leaflet map that R drives with methods: a subclass of Widget, whose
+# views are of a subclass of WidgetView (see ?jupyter.htmlwidgets::Widget).
+# leafletProxy() does the same with leaflet's own functions: see
+# leaflet.ipynb.
+
 LeafletView <- R6::R6Class(
   "LeafletView",
   inherit = WidgetView,
@@ -28,6 +33,7 @@ LeafletView <- R6::R6Class(
   ),
 
   private = list(
+    # A call of leaflet's methods, as leafletProxy() sends it.
     call_method = function(method, ...) {
       args <- list(...)
 
@@ -37,8 +43,9 @@ LeafletView <- R6::R6Class(
       }
 
       self$send("leaflet-calls", list(
-        id = private$id_,
+        id = self$widget$element_id,
         calls = list(list(
+          dependencies = list(),
           method = method,
           args = args,
           evals = list()
@@ -54,21 +61,22 @@ LeafletWidget <- R6::R6Class(
   public = list(
     view_class = LeafletView,
 
-    initialize = function(widget) {
-        widget <- htmlwidgets::onRender(widget, "
-            function(el, x) {
-                LeafletWidget.methods.zoomIn = function(delta, options) {
-                    this.zoomIn(delta, options);
-                };
+    initialize = function(htmlwidget) {
+      # leaflet has no zoomIn and zoomOut methods: add them.
+      htmlwidget <- htmlwidgets::onRender(htmlwidget, "
+        function(el, x) {
+          LeafletWidget.methods.zoomIn = function(delta, options) {
+            this.zoomIn(delta, options);
+          };
+          LeafletWidget.methods.zoomOut = function(delta, options) {
+            this.zoomOut(delta, options);
+          };
+        }
+      ")
+      super$initialize(htmlwidget)
+    },
 
-                LeafletWidget.methods.zoomOut = function(delta, options) {
-                    this.zoomOut(delta, options);
-                };
-            }
-        ")
-        super$initialize(widget)
-    }, 
-
+    # Each calls the method of the same name on every open view.
     set_view = function(lat, lng, zoom = NULL, options = NULL) {
       self$broadcast("set_view", lat, lng, zoom, options)
     },

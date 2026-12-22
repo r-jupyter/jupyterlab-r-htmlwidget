@@ -37,8 +37,11 @@ pip uninstall jupyterlab_r_htmlwidget
 ## Try it: the preview
 
 [examples/htmlwidgets.ipynb](examples/htmlwidgets.ipynb) shows leaflet maps
-and a DT table, live: their inputs reach R, and R renders them again. The
-preview runs it on your computer, with what is on this branch: the xeus-r
+and a DT table, live: their inputs reach R, leaflet's proxy drives the map,
+and R renders them again. Two more notebooks link widgets through their
+inputs: [examples/leaflet](examples/leaflet), a search box that drives a map
+through a subclass of `Widget`, and [examples/earthquakes](examples/earthquakes),
+a map and a table of the USGS's earthquakes. The preview runs it on your computer, with what is on this branch: the xeus-r
 kernel, built from source, hera, jupyter.htmlwidgets, and this extension,
 all installed inside this folder. It works on macOS (Apple silicon or
 Intel) and Linux (x86-64).
