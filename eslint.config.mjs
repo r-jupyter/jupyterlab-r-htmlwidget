@@ -16,7 +16,6 @@ export default defineConfig([
       '.venv',
       '.pixi',
       '.preview',
-      'legacy',
       'ui-tests'
     ]
   },

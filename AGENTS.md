@@ -17,7 +17,6 @@ extension `jupyterlab_r_htmlwidget`, which renders them.
   - `files.ts`: dependencies' files, through the server extension or
     over the comm.
   - Tests: `jlpm test` (Jest, `src/__tests__/`).
-- `legacy/`: the first design's TypeScript, for reference; not built.
 - Python packaging in `pyproject.toml` and `jupyterlab_r_htmlwidget/`.
 - A Jupyter server extension in `jupyterlab_r_htmlwidget/handlers.py`,
   enabled by `jupyter-config/`: it serves the files of the widgets'
