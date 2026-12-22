@@ -7,7 +7,7 @@
 # kind      repository                                  commit
 kernel      jupyter-xeus/xeus-r                         747f9341a454f573a894810167657e294d39994f
 r           r-jupyter/hera                              07107667bda3f7964700998e87a3d17305293d36
-r           r-jupyter/jupyter.htmlwidgets               5fa646476b884ccacb4fe6f40e4fec2ea8923ada
+r           r-jupyter/jupyter.htmlwidgets               f92cba930ff1ad8fee3cd6325af907838bd643a0
 extension   r-jupyter/jupyterlab-frontend-capabilities  b499415c3d9b55fb2977be3f7158437835f9dcca
 
 # Widgets, and what the examples use, from CRAN's mirror, each at the commit

@@ -28,7 +28,7 @@ test('a render replaces what came before it', async ({ page, tmpPath }) => {
   await openNotebook(page, tmpPath, path.resolve(__dirname, 'order.ipynb'));
   await run(page, 'library(jupyter.htmlwidgets)');
 
-  const map = await run(page, 'w <- as_widget(');
+  const map = await run(page, 'w <- live_widget(');
   await expect(frame(map).locator('.leaflet-container')).toBeVisible({
     timeout: 60000
   });
@@ -61,7 +61,7 @@ test('a render replaces what came before it', async ({ page, tmpPath }) => {
 
   await test.step('a new page gets the render, then the replay', async () => {
     await reload(page);
-    const index = await cellIndex(page, 'w <- as_widget(');
+    const index = await cellIndex(page, 'w <- live_widget(');
     await expect(
       frame(cell(page, index)).locator('.leaflet-container')
     ).toBeVisible({ timeout: 60000 });
