@@ -7,5 +7,20 @@
 # kind      repository                                  commit
 kernel      jupyter-xeus/xeus-r                         747f9341a454f573a894810167657e294d39994f
 r           r-jupyter/hera                              07107667bda3f7964700998e87a3d17305293d36
-r           r-jupyter/jupyter.htmlwidgets               8881b6769c36496dc1053e6a0cbb6d3b86a4f311
+r           r-jupyter/jupyter.htmlwidgets               5fa646476b884ccacb4fe6f40e4fec2ea8923ada
 extension   r-jupyter/jupyterlab-frontend-capabilities  b499415c3d9b55fb2977be3f7158437835f9dcca
+
+# Widgets, and what the examples use, from CRAN's mirror, each at the commit
+# of a version. For R 4.6, conda-forge doesn't have raster, leaflet, corrplot
+# and echarts4r yet, and its curl, which the others import, needs another
+# zstd than the GDAL of sf, which leaflet imports. Back to pixi.toml once
+# they install together from there.
+r           cran/raster                                 3f64977b51a3b7c565f1309a462cb35f66daeafe  # 3.6-32
+r           cran/leaflet                                83ecd566d8f4d065a30ad013969c4c1bc55b9a86  # 2.2.3
+r           cran/corrplot                               a18f3674b69387d5ed3c397f2cc239c48f4d62ce  # 0.95
+r           cran/echarts4r                              6411d750638dd3840c3bf758f40d7c9197e8b420  # 0.5.0
+r           cran/curl                                   20903a7eab17f6edad4930aed5a86b242cbb59e7  # 8.3.0
+r           cran/httr                                   ca63e9fd4884f12aee02ab8d35a3972272f11c5d  # 1.4.9
+r           cran/plotly                                 863305133adad7337dab2eedadd1bb57b56ec785  # 4.12.1
+r           cran/httr2                                  b1391873bebc2e3087e1123fb977b85579750c39  # 1.3.0
+r           cran/tidygeocoder                           fb76f5c795b0f3ee8daf8f2a2ce136b6bddf6f12  # 1.0.6

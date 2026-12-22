@@ -52,7 +52,7 @@ install_extension() {
     python -m pip install --no-build-isolation --no-deps --quiet "$1"
 }
 
-grep -vE '^\s*(#|$)' "$root/preview/pins.txt" | while read -r kind repo commit; do
+grep -vE '^\s*(#|$)' "$root/preview/pins.txt" | while read -r kind repo commit _; do
     name="${repo#*/}"
     stamp="$stamps/$name"
     if [[ -f "$stamp" && "$(cat "$stamp")" == "$commit $toolchain" ]]; then

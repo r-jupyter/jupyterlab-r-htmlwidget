@@ -77,6 +77,42 @@ test('DT', async ({ page, tmpPath }) => {
   });
 });
 
+test('DT: typed inputs', async ({ page, tmpPath }) => {
+  // Inputs whose value R makes with the handler for their type.
+  await setup(page, tmpPath);
+  const table = await renders(
+    page,
+    'cells <- as_widget(',
+    'table.dataTable tbody tr'
+  );
+  const cell = (row: number, column: number) =>
+    frame(table)
+      .locator('table.dataTable tbody tr')
+      .nth(row - 1)
+      .locator('td')
+      .nth(column);
+  await test.step('selected cells are a matrix, a row for each', async () => {
+    await cell(1, 1).click();
+    await cell(2, 3).click();
+    await outputs(
+      page,
+      'cells$inputs$cells_selected',
+      /\[1,\]\s+1\s+1\s+\[2,\]\s+2\s+3/
+    );
+  });
+  await test.step('an edited cell is a data frame', async () => {
+    await cell(3, 2).dblclick();
+    const input = cell(3, 2).locator('input');
+    await input.fill('9.9');
+    await input.blur();
+    await outputs(
+      page,
+      'cells$inputs$cell_edit',
+      /col\s+row\s+value\s+1\s+2\s+3\s+9\.9/
+    );
+  });
+});
+
 test('plotly', async ({ page, tmpPath }) => {
   await setup(page, tmpPath);
   const plot = await renders(page, 'plot <- as_widget(', '.main-svg');
