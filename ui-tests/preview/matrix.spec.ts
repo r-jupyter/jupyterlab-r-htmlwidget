@@ -47,7 +47,7 @@ async function outputs(
 test('leaflet', async ({ page, tmpPath }) => {
   await setup(page, tmpPath);
   await test.step('renders', () =>
-    renders(page, 'map <- as_widget(', '.leaflet-container'));
+    renders(page, 'map <- live_widget(', '.leaflet-container'));
   await test.step('inputs reach R', () =>
     outputs(page, 'map$inputs$zoom', /\[1\] 12/));
   await test.step('its proxy drives it', async () => {
@@ -60,7 +60,7 @@ test('DT', async ({ page, tmpPath }) => {
   await setup(page, tmpPath);
   const table = await renders(
     page,
-    'table <- as_widget(',
+    'table <- live_widget(',
     'table.dataTable tbody tr'
   );
   await test.step('inputs reach R', async () => {
@@ -82,7 +82,7 @@ test('DT: typed inputs', async ({ page, tmpPath }) => {
   await setup(page, tmpPath);
   const table = await renders(
     page,
-    'cells <- as_widget(',
+    'cells <- live_widget(',
     'table.dataTable tbody tr'
   );
   const cell = (row: number, column: number) =>
@@ -115,7 +115,7 @@ test('DT: typed inputs', async ({ page, tmpPath }) => {
 
 test('plotly', async ({ page, tmpPath }) => {
   await setup(page, tmpPath);
-  const plot = await renders(page, 'plot <- as_widget(', '.main-svg');
+  const plot = await renders(page, 'plot <- live_widget(', '.main-svg');
   await test.step('inputs reach R', () =>
     outputs(page, 'sort(names(plot$inputs))', /plotly_afterplot-A/));
   await test.step('its proxy drives it', async () => {
@@ -129,7 +129,7 @@ test('plotly', async ({ page, tmpPath }) => {
 
 test('reactable renders', async ({ page, tmpPath }) => {
   await setup(page, tmpPath);
-  await renders(page, 'rt <- as_widget(', '.rt-table');
+  await renders(page, 'rt <- live_widget(', '.rt-table');
 });
 
 test('reactable: inputs and proxy', async ({ page, tmpPath }) => {
@@ -137,14 +137,14 @@ test('reactable: inputs and proxy', async ({ page, tmpPath }) => {
   // reactableOutput() adds in Shiny.
   test.fail();
   await setup(page, tmpPath);
-  await renders(page, 'rt <- as_widget(', '.rt-table');
+  await renders(page, 'rt <- live_widget(', '.rt-table');
   await outputs(page, 'sort(names(rt$inputs))', /selected/, 15000);
 });
 
 test('visNetwork', async ({ page, tmpPath }) => {
   await setup(page, tmpPath);
   await test.step('renders', () =>
-    renders(page, 'net <- as_widget(', 'canvas'));
+    renders(page, 'net <- live_widget(', 'canvas'));
   await test.step('inputs reach R', () =>
     outputs(page, 'net$inputs$initialized', /\[1\] TRUE/));
   await test.step('its proxy drives it', async () => {
@@ -155,14 +155,15 @@ test('visNetwork', async ({ page, tmpPath }) => {
 
 test('dygraphs', async ({ page, tmpPath }) => {
   await setup(page, tmpPath);
-  await test.step('renders', () => renders(page, 'dy <- as_widget(', 'canvas'));
+  await test.step('renders', () =>
+    renders(page, 'dy <- live_widget(', 'canvas'));
   await test.step('inputs reach R', () =>
     outputs(page, 'sort(names(dy$inputs))', /date_window/));
 });
 
 test('echarts4r', async ({ page, tmpPath }) => {
   await setup(page, tmpPath);
-  const chart = await renders(page, 'chart <- as_widget(', '#chart canvas');
+  const chart = await renders(page, 'chart <- live_widget(', '#chart canvas');
   // The page of the chart, to ask echarts where its points are.
   const chartPage = async () => {
     const handle = await chart

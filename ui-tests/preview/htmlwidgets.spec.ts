@@ -29,7 +29,7 @@ test('the example notebook', async ({ page, tmpPath }) => {
   });
 
   await test.step("a widget's inputs reach R", async () => {
-    const map = await run(page, 'm <- as_widget(');
+    const map = await run(page, 'm <- live_widget(');
     const mapPage = frame(map);
     await expect(mapPage.locator('.leaflet-container')).toBeVisible({
       timeout: 60000
@@ -57,8 +57,8 @@ test('the example notebook', async ({ page, tmpPath }) => {
       .toContain('[1] 8');
   });
 
-  await test.step('update_widget() renders it again', async () => {
-    await run(page, 'update_widget(');
+  await test.step('$update() renders it again', async () => {
+    await run(page, 'm$update(');
     await expect
       .poll(() => output(page, 'm$inputs$zoom', 2), { timeout: 60000 })
       .toContain('[1] 5');
@@ -84,7 +84,7 @@ test('the example notebook', async ({ page, tmpPath }) => {
 
   await test.step('after a reload, outputs come back live', async () => {
     await reload(page);
-    const index = await cellIndex(page, 'm <- as_widget(');
+    const index = await cellIndex(page, 'm <- live_widget(');
     await expect(
       frame(cell(page, index)).locator('.leaflet-container')
     ).toBeVisible({ timeout: 60000 });
@@ -92,7 +92,7 @@ test('the example notebook', async ({ page, tmpPath }) => {
 
   await test.step("a closed widget's views say so", async () => {
     await run(page, 'm$close()');
-    const index = await cellIndex(page, 'm <- as_widget(');
+    const index = await cellIndex(page, 'm <- live_widget(');
     await expect(
       cell(page, index).locator('.jp-RHTMLWidget-status')
     ).toBeVisible({ timeout: 30000 });
