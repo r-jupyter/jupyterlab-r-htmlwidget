@@ -15,7 +15,7 @@ update this page.
 | leaflet    | 2.2.3   | yes     | yes: `zoom`                                                 | yes: `leafletProxy()`                             |
 | DT         | 0.34.0  | yes     | yes: `rows_selected` (1), `cells_selected`, `cell_edit` (6) | yes: `dataTableProxy()`                           |
 | plotly     | 4.12.1  | yes     | yes: `plotly_afterplot-A`                                   | yes: `plotlyProxy()`                              |
-| reactable  | 0.4.5   | yes     | no (2)                                                      | no: `updateReactable()` (2)                       |
+| reactable  | 0.4.5   | yes     | yes: `selected` (2)                                         | yes: `updateReactable()`                          |
 | visNetwork | 2.1.4   | yes     | yes: `initialized`                                          | yes: `visNetworkProxy()`, with the element id (3) |
 | dygraphs   | 1.1.1.6 | yes (4) | yes: `date_window`                                          | no proxy                                          |
 | echarts4r  | 0.5.0   | yes (5) | yes: `mouseover_row` (6)                                    | yes: `echarts4rProxy()` (7)                       |
@@ -28,9 +28,10 @@ given to the proxy.
 
 1. DT makes rows selectable only where it thinks Shiny runs:
    `options(DT.datatable.shiny = TRUE)`.
-2. reactable reads its output id from the attribute `data-reactable-output`,
-   which `reactableOutput()` adds in Shiny. Without it, it sets no input and
-   handles no message from `updateReactable()`.
+2. Named `<id>__reactable__selected` by reactable. jupyter.htmlwidgets takes
+   `<id>_` away, and `__reactable__` too from
+   r-jupyter/jupyter.htmlwidgets#17: `selected`. `getReactableState()` gives
+   `NULL`, as `widget_session()` has no `input`: use `w$inputs`.
 3. `visNetworkProxy()` doesn't call `session$ns()`, and `visNetwork()` has no
    `elementId`: give the proxy the widget's element id, `w$element_id`.
 4. With a numeric x axis. A time series, such as `dygraph(ldeaths)`, fails
@@ -53,6 +54,5 @@ given to the proxy.
 
 - jQuery in the page where no dependency loads it, as Shiny pages have it
   (echarts4r, 5).
-- reactable's `data-reactable-output` (2).
 - Tag lists of widgets, and crosstalk (8).
 - The rest of the roadmap's list, and more widgets.

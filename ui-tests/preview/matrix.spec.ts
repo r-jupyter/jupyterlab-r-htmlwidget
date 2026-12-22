@@ -127,18 +127,34 @@ test('plotly', async ({ page, tmpPath }) => {
   });
 });
 
-test('reactable renders', async ({ page, tmpPath }) => {
+test('reactable', async ({ page, tmpPath }) => {
   await setup(page, tmpPath);
-  await renders(page, 'rt <- live_widget(', '.rt-table');
-});
-
-test('reactable: inputs and proxy', async ({ page, tmpPath }) => {
-  // reactable reads its output id from data-reactable-output, which
-  // reactableOutput() adds in Shiny.
-  test.fail();
-  await setup(page, tmpPath);
-  await renders(page, 'rt <- live_widget(', '.rt-table');
-  await outputs(page, 'sort(names(rt$inputs))', /selected/, 15000);
+  const table = await renders(page, 'rt <- live_widget(', '.rt-table');
+  const row = (ran: typeof table, n: number) =>
+    frame(ran)
+      .locator('.rt-tbody input[type="checkbox"]')
+      .nth(n - 1);
+  const selected = 'rt$inputs[grep("selected", names(rt$inputs))]';
+  await test.step('inputs reach R', async () => {
+    await row(table, 1).click();
+    await outputs(page, selected, /\[1\] 1\s*$/);
+  });
+  await test.step('its proxy drives it', async () => {
+    await run(page, 'updateReactable(');
+    await expect(row(table, 2)).toBeChecked({ timeout: 60000 });
+    await expect(row(table, 1)).not.toBeChecked();
+    await outputs(page, `${selected} # after the proxy`, /\[1\] 2\s*$/);
+  });
+  // reactable registers its handler after it has rendered.
+  await test.step('a view that opens later shows what the proxy did', async () => {
+    const later = await run(page, 'rt # another view');
+    await expect(row(later, 2)).toBeChecked({ timeout: 60000 });
+  });
+  await test.step('the proxy drives the table that an update renders', async () => {
+    await run(page, 'rt$update(');
+    await expect(row(table, 3)).toBeChecked({ timeout: 60000 });
+    await outputs(page, `${selected} # after the update`, /\[1\] 3\s*$/);
+  });
 });
 
 test('visNetwork', async ({ page, tmpPath }) => {
