@@ -1,7 +1,7 @@
 # The tools to build, test and try the extension: pixi run <task>.
 #
-# The preview environment runs the extension with R: it builds the xeus-r
-# kernel, installs hera, jupyter.htmlwidgets and the JupyterLab extensions of
+# The preview environment runs the extension with R: it has the xeus-r
+# kernel and hera, installs jupyter.htmlwidgets and the JupyterLab extensions of
 # preview/pins.txt, and the extension from this checkout, to try
 # examples/htmlwidgets.ipynb and test it with Playwright, from end to end.
 [workspace]
@@ -22,20 +22,14 @@ test = { cmd = "jlpm test", depends-on = ["install"] }
 lint = { cmd = "jlpm lint:check", depends-on = ["install"] }
 
 [feature.preview]
-# xeus-r doesn't build on Windows from here yet.
+# The preview's scripts don't run on Windows yet.
 platforms = ["linux-64", "osx-64", "osx-arm64"]
 
 [feature.preview.dependencies]
-# Building xeus-r.
-cmake = "*"
-ninja = "*"
-make = "*"
-cxx-compiler = "*"
-xeus = ">=7.0.0"
-xeus-zmq = ">=5.0.0,<6"
-nlohmann_json = "*"
-r-cpp11 = "*"
-# R, and the packages that xeus-r, hera and jupyter.htmlwidgets import.
+# The kernel, and hera, its package for R code: the released ones.
+xeus-r = ">=1.0.0,<2"
+r-hera = ">=1.0.0,<2"
+# R, and the packages that jupyter.htmlwidgets imports.
 r-base = ">=4.6"
 r-cli = "*"
 r-digest = "*"
@@ -56,7 +50,10 @@ r-shiny = "*"
 # What the packages that preview/pins.txt installs from CRAN's mirror import:
 # leaflet, plotly and echarts4r, and httr2 and tidygeocoder, which the other
 # notebooks of examples/ use. conda-forge doesn't have all of them for R 4.6,
-# or not in one environment, yet. libcurl and pkg-config build curl.
+# or not in one environment, yet. They are built here, curl with libcurl and
+# pkg-config.
+cxx-compiler = "*"
+make = "*"
 r-base64enc = "*"
 r-broom = "*"
 r-countrycode = "*"
@@ -107,7 +104,7 @@ R_ENVIRON_USER = "/dev/null"
 R_PROFILE_USER = "/dev/null"
 
 [feature.preview.tasks]
-preview-setup = { cmd = "bash preview/setup.sh", description = "Build xeus-r, install the R packages and extensions of preview/pins.txt, and the extension from this checkout" }
+preview-setup = { cmd = "bash preview/setup.sh", description = "Install the R packages and extensions of preview/pins.txt, and the extension from this checkout" }
 preview = { cmd = "jupyter lab examples/htmlwidgets.ipynb", depends-on = ["preview-setup"], description = "Open the example notebook in JupyterLab, with R" }
 preview-test = { cmd = "bash preview/test.sh", depends-on = ["preview-setup"], description = "Run the example notebook in JupyterLab, with Playwright" }
 

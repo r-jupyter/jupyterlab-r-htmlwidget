@@ -41,8 +41,8 @@ and a DT table, live: their inputs reach R, leaflet's proxy drives the map,
 and R renders them again. Two more notebooks link widgets through their
 inputs: [examples/leaflet](examples/leaflet), a search box that drives a map
 through a subclass of `Widget`, and [examples/earthquakes](examples/earthquakes),
-a map and a table of the USGS's earthquakes. The preview runs it on your computer, with what is on this branch: the xeus-r
-kernel, built from source, hera, jupyter.htmlwidgets, and this extension,
+a map and a table of the USGS's earthquakes. The preview runs it on your computer, with what is on this branch: the released
+xeus-r and hera, jupyter.htmlwidgets, and this extension,
 all installed inside this folder. It works on macOS (Apple silicon or
 Intel) and Linux (x86-64).
 
@@ -72,10 +72,10 @@ cd jupyterlab-r-htmlwidget
 pixi run preview
 ```
 
-The first time, this takes a few minutes, mostly building xeus-r. It:
+The first time, this takes a few minutes. It:
 
-1. installs R, JupyterLab and the build tools into `.pixi/`;
-2. builds xeus-r, and installs the R packages and the JupyterLab extensions
+1. installs R, JupyterLab, xeus-r and hera into `.pixi/`;
+2. installs the R packages and the JupyterLab extensions
    at the commits of [preview/pins.txt](preview/pins.txt);
 3. builds the extension from this folder, and installs it;
 4. starts JupyterLab, and opens the notebook in your browser.

@@ -4,9 +4,9 @@
 # Pins are commits of main branches, moved on purpose once the preview
 # passes with them.
 #
+# xeus-r and hera are released: they come from conda-forge (pixi.toml).
+#
 # kind      repository                                  commit
-kernel      jupyter-xeus/xeus-r                         747f9341a454f573a894810167657e294d39994f
-r           r-jupyter/hera                              07107667bda3f7964700998e87a3d17305293d36
 r           r-jupyter/jupyter.htmlwidgets               f92cba930ff1ad8fee3cd6325af907838bd643a0
 extension   r-jupyter/jupyterlab-frontend-capabilities  b499415c3d9b55fb2977be3f7158437835f9dcca
 

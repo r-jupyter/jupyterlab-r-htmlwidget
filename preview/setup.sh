@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Installs the components of pins.txt into the preview environment, in
-# order, from their source at the pinned commit: the xeus-r kernel, R
-# packages and JupyterLab extensions. Then the extension from this checkout.
+# order, from their source at the pinned commit: R packages and
+# JupyterLab extensions. Then the extension from this checkout.
 # A component already installed at its commit, with the same R and Python,
 # is skipped, so running it again is quick.
 set -euo pipefail
@@ -29,17 +29,6 @@ fetch() {
         mv "$dir.tmp" "$dir"
     fi
     echo "$dir"
-}
-
-install_kernel() {
-    local src=$1
-    cmake -S "$src" -B "$src/build" -G Ninja \
-        -DCMAKE_BUILD_TYPE=Release \
-        -DCMAKE_PREFIX_PATH="$CONDA_PREFIX" \
-        -DCMAKE_INSTALL_PREFIX="$CONDA_PREFIX" \
-        -DCMAKE_INSTALL_LIBDIR=lib
-    cmake --build "$src/build" --parallel
-    cmake --install "$src/build"
 }
 
 install_r() {

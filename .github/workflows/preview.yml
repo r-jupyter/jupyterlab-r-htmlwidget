@@ -1,13 +1,12 @@
 name: Preview
 
-# Runs examples/htmlwidgets.ipynb in JupyterLab with R: xeus-r built from
-# source, hera, jupyter.htmlwidgets and the extensions at the commits of
+# Runs examples/htmlwidgets.ipynb in JupyterLab with R: the released
+# xeus-r and hera, jupyter.htmlwidgets and the extensions at the commits of
 # preview/pins.txt, and the extension from this commit: both sides of the
 # protocol together.
 #
 # It is the integration test: it runs on pull requests and main, every week
 # to learn when the pinned components stop working together, and on demand.
-# Building xeus-r takes a few minutes; pixi's cache keeps the environment.
 
 on:
   push:
