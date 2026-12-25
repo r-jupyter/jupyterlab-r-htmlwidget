@@ -30,8 +30,8 @@ extension `jupyterlab_r_htmlwidget`, which renders them.
 - `examples/`: notebooks that use both. `examples/htmlwidgets.ipynb` is
   the preview's, and its Playwright test finds cells by how their source
   starts (`ui-tests/preview/`): keep those starts when editing it.
-- The preview (`pixi.toml`, `preview/`): the xeus-r kernel built from
-  source, hera, jupyter.htmlwidgets and frontend-capabilities at the
+- The preview (`pixi.toml`, `preview/`): the released xeus-r kernel
+  and hera, jupyter.htmlwidgets and frontend-capabilities at the
   commits of `preview/pins.txt`, and this checkout, all in `.pixi/` and
   `.preview/`. `pixi run preview` opens the example notebook;
   `pixi run preview-test` is the integration test, run by
