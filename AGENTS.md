@@ -40,9 +40,8 @@ extension `jupyterlab_r_htmlwidget`, which renders them.
   checks with `matrix.ipynb`. A change to one changes the other; a widget
   that doesn't work yet is a `test.fail()`.
 - The extension announces `r-jupyter.htmlwidget` and its protocols to
-  kernels through
-  [jupyterlab-frontend-capabilities](https://github.com/r-jupyter/jupyterlab-frontend-capabilities)'s
-  command, not its token, so that it doesn't depend on it.
+  kernels itself, in `src/capabilities.ts`, the same file in all of
+  r-jupyter's extensions.
 
 ## Build and check
 

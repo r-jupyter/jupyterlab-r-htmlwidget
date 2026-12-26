@@ -6,6 +6,7 @@ import { INotebookTracker, NotebookPanel } from '@jupyterlab/notebook';
 import { IRenderMimeRegistry } from '@jupyterlab/rendermime';
 import { ITranslator, nullTranslator } from '@jupyterlab/translation';
 
+import { CapabilityAnnouncer } from './capabilities';
 import { COMM_TARGET, PROTOCOL_VERSIONS } from './protocol';
 // eslint-disable-next-line jupyter/prefer-lazy-imports -- the plugin registers the factory of views as it activates
 import { rendererFactory } from './view';
@@ -32,31 +33,20 @@ const plugin: JupyterFrontEndPlugin<void> = {
     );
     rendermime.addFactory(rendererFactory(null, trans), 0);
 
+    // Kernels can tell that this frontend renders the widgets, which R checks
+    // with hera::frontend_has(). Only notebooks render them.
+    const announcer = new CapabilityAnnouncer({
+      [COMM_TARGET]: { protocols: PROTOCOL_VERSIONS }
+    });
     const addToNotebook = (panel: NotebookPanel) => {
       panel.content.rendermime.addFactory(
         rendererFactory(panel.sessionContext, trans),
         0
       );
+      announcer.watch(panel.sessionContext);
     };
     notebooks?.forEach(addToNotebook);
     notebooks?.widgetAdded.connect((_, panel) => addToNotebook(panel));
-
-    // Tell kernels that this frontend renders the widgets, through
-    // jupyterlab-frontend-capabilities, which R checks with
-    // hera::frontend_has(). Its command, rather than its token, so that the
-    // extension doesn't depend on it.
-    void app.restored.then(() => {
-      if (app.commands.hasCommand('frontend-capabilities:register')) {
-        void app.commands.execute('frontend-capabilities:register', {
-          name: COMM_TARGET,
-          protocols: PROTOCOL_VERSIONS
-        });
-      } else {
-        console.warn(
-          'htmlwidget: jupyterlab-frontend-capabilities is not installed, so kernels show htmlwidgets as text.'
-        );
-      }
-    });
   }
 };
 

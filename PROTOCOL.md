@@ -48,8 +48,8 @@ extension's business, not this protocol's.
 
 ### Knowing the frontend
 
-The extension registers the capability `r-jupyter.htmlwidget` with
-[jupyterlab-frontend-capabilities](https://github.com/r-jupyter/jupyterlab-frontend-capabilities),
+The extension announces the capability `r-jupyter.htmlwidget`, by the
+[frontend capabilities protocol](https://github.com/r-jupyter/hera/blob/main/PROTOCOL.md),
 with the versions it speaks: `{"protocols": [1]}`. The R package checks
 `hera::frontend_has("r-jupyter.htmlwidget", protocol = 1)` before it
 publishes an output:

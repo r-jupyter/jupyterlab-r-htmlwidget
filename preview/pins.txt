@@ -8,7 +8,6 @@
 #
 # kind      repository                                  commit
 r           r-jupyter/jupyter.htmlwidgets               f92cba930ff1ad8fee3cd6325af907838bd643a0
-extension   r-jupyter/jupyterlab-frontend-capabilities  b499415c3d9b55fb2977be3f7158437835f9dcca
 
 # Widgets, and what the examples use, from CRAN's mirror, each at the commit
 # of a version. For R 4.6, conda-forge doesn't have raster, leaflet, corrplot
